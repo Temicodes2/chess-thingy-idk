@@ -89,6 +89,7 @@ const state = {
   suppressBoardClick: false,
   exploration: null,
   fileDragDepth: 0,
+  boardFlipped: false,
   moveReviews: new Map(),
   expandedMoveReview: null,
   positionExplanation: null,
@@ -100,6 +101,7 @@ const state = {
 
 const elements = {
   board: document.querySelector("#board"),
+  flipButton: document.querySelector("#flip-button"),
   blackPlayer: document.querySelector("#black-player"),
   whitePlayer: document.querySelector("#white-player"),
   gameSelect: document.querySelector("#game-select"),
@@ -913,18 +915,25 @@ function renderBoard(game, ply) {
   elements.board.replaceChildren();
 
   ranks.forEach((rankText, row) => {
+    const cells = [];
     let file = 0;
     for (const char of rankText) {
       if (/\d/.test(char)) {
         for (let empty = 0; empty < Number(char); empty += 1) {
-          appendSquare(row, file, null, lastMove);
+          cells[file] = null;
           file += 1;
         }
         continue;
       }
 
-      appendSquare(row, file, char, lastMove);
+      cells[file] = char;
       file += 1;
+    }
+
+    for (let visualCol = 0; visualCol < 8; visualCol += 1) {
+      const actualCol = state.boardFlipped ? 7 - visualCol : visualCol;
+      const visualRow = state.boardFlipped ? 7 - row : row;
+      appendSquare(visualRow, visualCol, cells[actualCol], lastMove);
     }
   });
 
@@ -1010,11 +1019,13 @@ function parsePgn(pgnText, filename) {
   return games;
 }
 
-function appendSquare(row, file, pieceChar, lastMove) {
-  const squareName = `${"abcdefgh"[file]}${8 - row}`;
+function appendSquare(visualRow, visualCol, pieceChar, lastMove) {
+  const fileChar = state.boardFlipped ? "hgfedcba"[visualCol] : "abcdefgh"[visualCol];
+  const rankNum = state.boardFlipped ? visualRow + 1 : 8 - visualRow;
+  const squareName = `${fileChar}${rankNum}`;
   const square = document.createElement("button");
   square.type = "button";
-  square.className = `square ${(row + file) % 2 ? "dark" : "light"}`;
+  square.className = `square ${(visualRow + visualCol) % 2 ? "dark" : "light"}`;
   square.dataset.square = squareName;
   square.setAttribute(
     "aria-label",
@@ -1028,10 +1039,10 @@ function appendSquare(row, file, pieceChar, lastMove) {
   ) {
     square.classList.add("last-move");
   }
-  if (file === 0) {
+  if (visualCol === 0) {
     const label = document.createElement("span");
     label.className = "rank-label";
-    label.textContent = String(8 - row);
+    label.textContent = String(rankNum);
     square.append(label);
   }
 
@@ -1179,6 +1190,25 @@ function renderPosition() {
   document.querySelector("#end-button").disabled = state.ply === game.moves.length;
   resetMoveExplanation();
   analyzePosition(game, state.ply);
+}
+
+function flipBoard() {
+  if (!currentGame()) return;
+  state.boardFlipped = !state.boardFlipped;
+  if (elements.flipButton) {
+    elements.flipButton.setAttribute("aria-pressed", String(state.boardFlipped));
+  }
+  const filesShell = document.querySelector(".board-files");
+  if (filesShell) {
+    filesShell.replaceChildren();
+    const files = state.boardFlipped ? "hgfedcba" : "abcdefgh";
+    for (const file of files) {
+      const label = document.createElement("span");
+      label.textContent = file;
+      filesShell.append(label);
+    }
+  }
+  renderBoard(currentGame(), state.ply);
 }
 
 function showPosition(ply) {
@@ -1772,6 +1802,7 @@ document.querySelector("#start-button").addEventListener("click", () => showPosi
 document.querySelector("#previous-button").addEventListener("click", () => showPosition(state.ply - 1));
 document.querySelector("#next-button").addEventListener("click", () => showPosition(state.ply + 1));
 document.querySelector("#end-button").addEventListener("click", () => showPosition(currentGame().moves.length));
+document.querySelector("#flip-button").addEventListener("click", flipBoard);
 elements.bestMoveButton.addEventListener("click", () => {
   state.showBestMove = !state.showBestMove;
   elements.bestMoveButton.textContent = state.showBestMove
@@ -1928,6 +1959,7 @@ document.addEventListener("drop", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+  if (event.key === "f" || event.key === "F") flipBoard();
   if (event.key === "ArrowLeft") showPosition(state.ply - 1);
   if (event.key === "ArrowRight") showPosition(state.ply + 1);
 });

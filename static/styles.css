@@ -552,6 +552,12 @@ h1 {
   cursor: default;
 }
 
+.icon-button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #70864f;
+  background: #293522;
+}
+
 .move-indicator {
   min-width: 140px;
   padding: 0 8px;
