@@ -6,11 +6,11 @@ const result = document.querySelector("#comparison-result");
 const board = document.querySelector("#board");
 
 const profiles = {
-  stockfish: { name: "Stockfish", username: null },
   magnus: { name: "Magnus Carlsen", username: "magnuscarlsen" },
   bobby: { name: "Bobby Fischer", username: null },
   hikaru: { name: "Hikaru Nakamura", username: "hikaru" },
 };
+
 const gameCache = new Map();
 
 function selectedPly() {
@@ -64,7 +64,7 @@ async function fetchJson(url) {
   try {
     const response = await fetch(url);
     if (response.ok) return response.json();
-  } catch { /* try proxy */ }
+  } catch { /* try the public CORS proxy below */ }
   const proxied = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(url)}`);
   if (!proxied.ok) throw new Error(`Game archive request failed (HTTP ${proxied.status}).`);
   return proxied.json();
@@ -78,13 +78,19 @@ async function getPlayerGames(profile) {
     const pgns = [];
     for (const archiveUrl of archives) {
       const archive = await fetchJson(archiveUrl);
-      for (const game of (archive.games || []).slice(-30)) if (game.pgn) pgns.push(game.pgn);
+      for (const game of (archive.games || []).slice(-30)) {
+        if (game.pgn) pgns.push(game.pgn);
+      }
     }
     return pgns;
   })();
   gameCache.set(profile.username, loading);
-  try { return await loading; }
-  catch (error) { gameCache.delete(profile.username); throw error; }
+  try {
+    return await loading;
+  } catch (error) {
+    gameCache.delete(profile.username);
+    throw error;
+  }
 }
 
 function findHistoricalMoves(pgns, player) {
@@ -104,121 +110,144 @@ function findHistoricalMoves(pgns, player) {
         if ((isWhite && move.color !== "w") || (isBlack && move.color !== "b")) continue;
         candidates.push({ before: new Chess(move.before), san: move.san });
       }
-    } catch { /* skip malformed PGNs */ }
+    } catch { /* skip malformed or unsupported PGNs */ }
   }
   return candidates;
 }
 
-function findMoveBySan(chess, san) {
-  return chess.moves({ verbose: true }).find((move) => move.san === san) || null;
+function clearComparisonOverlay() {
+  if (!board) return;
+  board.querySelectorAll(".comparison-line-layer").forEach((layer) => layer.remove());
+  board.classList.remove("comparison-active");
+  board.querySelectorAll(".comparison-from, .comparison-to, .comparison-best-from, .comparison-best-to, .comparison-matched")
+    .forEach((square) => square.classList.remove(
+      "comparison-from", "comparison-to", "comparison-best-from", "comparison-best-to", "comparison-matched",
+    ));
 }
 
 function getMoveSquares(chess, san) {
-  if (!chess || !san) return null;
-  const move = findMoveBySan(chess, san);
-  return move ? { from: move.from, to: move.to, san: move.san } : null;
+  try {
+    const move = chess.moves({ verbose: true }).find((candidate) => candidate.san === san);
+    return move ? { from: move.from, to: move.to } : null;
+  } catch {
+    return null;
+  }
 }
 
-function clearBoardComparison() {
-  board?.querySelectorAll(".comparison-arrow").forEach((arrow) => arrow.remove());
-  board?.querySelectorAll(".comparison-from, .comparison-to, .comparison-matched").forEach((square) => {
-    square.classList.remove("comparison-from", "comparison-to", "comparison-matched");
-  });
-}
-
-function squareCenter(squareName) {
+function getSquareCenter(squareName) {
   const square = board?.querySelector(`[data-square="${squareName}"]`);
   if (!square) return null;
   const boardRect = board.getBoundingClientRect();
-  const rect = square.getBoundingClientRect();
+  const squareRect = square.getBoundingClientRect();
   return {
-    x: rect.left - boardRect.left + rect.width / 2,
-    y: rect.top - boardRect.top + rect.height / 2,
+    x: squareRect.left - boardRect.left + squareRect.width / 2,
+    y: squareRect.top - boardRect.top + squareRect.height / 2,
   };
 }
 
-function drawBoardArrow(from, to, kind) {
+function drawComparisonArrow(from, to, kind) {
   if (!board || !from || !to) return;
-  const start = squareCenter(from);
-  const end = squareCenter(to);
+  const start = getSquareCenter(from);
+  const end = getSquareCenter(to);
   if (!start || !end) return;
 
-  let svg = board.querySelector("svg.comparison-arrow");
-  if (!svg) {
-    svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.classList.add("comparison-arrow");
-    svg.setAttribute("viewBox", `0 0 ${board.clientWidth} ${board.clientHeight}`);
-    svg.setAttribute("aria-hidden", "true");
-    board.append(svg);
+  let layer = board.querySelector(".comparison-line-layer");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.className = "comparison-line-layer";
+    layer.setAttribute("aria-hidden", "true");
+    board.append(layer);
   }
 
-  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-  line.setAttribute("x1", String(start.x));
-  line.setAttribute("y1", String(start.y));
-  line.setAttribute("x2", String(end.x));
-  line.setAttribute("y2", String(end.y));
-  line.setAttribute("class", `comparison-arrow-line ${kind}`);
-  svg.append(line);
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 1) return;
+
+  const inset = 0.18;
+  const startInset = 0.22;
+  const sx = start.x + dx * startInset;
+  const sy = start.y + dy * startInset;
+  const ex = end.x - dx * inset;
+  const ey = end.y - dy * inset;
+  const lineDx = ex - sx;
+  const lineDy = ey - sy;
+  const lineLength = Math.hypot(lineDx, lineDy);
+  const angle = Math.atan2(lineDy, lineDx) * 180 / Math.PI;
+
+  const line = document.createElement("span");
+  line.className = `comparison-line ${kind}`;
+  line.style.left = `${sx}px`;
+  line.style.top = `${sy}px`;
+  line.style.width = `${lineLength}px`;
+  line.style.transform = `rotate(${angle}deg)`;
+  layer.append(line);
 }
 
 function paintMove(chess, san, kind) {
   const move = getMoveSquares(chess, san);
   if (!move) return null;
-  board?.querySelector(`[data-square="${move.from}"]`)?.classList.add(kind === "played" ? "comparison-from" : "comparison-best-from");
-  board?.querySelector(`[data-square="${move.to}"]`)?.classList.add(kind === "played" ? "comparison-to" : "comparison-best-to");
-  drawBoardArrow(move.from, move.to, kind);
+
+  const fromSquare = board?.querySelector(`[data-square="${move.from}"]`);
+  const toSquare = board?.querySelector(`[data-square="${move.to}"]`);
+  fromSquare?.classList.add(kind === "played" ? "comparison-from" : "comparison-best-from");
+  toSquare?.classList.add(kind === "played" ? "comparison-to" : "comparison-best-to");
+  drawComparisonArrow(move.from, move.to, kind);
   return move;
 }
 
-function renderBoardComparison(chess, playedSan, comparisonSan, playerName) {
-  clearBoardComparison();
+function renderBoardComparison(chess, playedSan, comparisonSan, name) {
+  clearComparisonOverlay();
+  board?.classList.add("comparison-active");
+
   const playedMove = paintMove(chess, playedSan, "played");
   const comparisonMove = paintMove(chess, comparisonSan, "comparison");
+
   if (playedMove && comparisonMove && playedMove.from === comparisonMove.from && playedMove.to === comparisonMove.to) {
     board?.querySelector(`[data-square="${playedMove.from}"]`)?.classList.add("comparison-matched");
     board?.querySelector(`[data-square="${playedMove.to}"]`)?.classList.add("comparison-matched");
   }
 
-  result.textContent = `You played ${playedSan}. ${playerName} would play ${comparisonSan}.${playedSan === comparisonSan ? " The moves match." : " The board lines show the two choices from this position."}`;
+  result.textContent = `You played ${playedSan}. ${name} would play ${comparisonSan}.${playedSan === comparisonSan ? " The moves match." : " The colored board lines show the two choices from this position."}`;
 }
 
 async function compareWithPlayer() {
   const ply = selectedPly();
   if (!ply) {
+    clearComparisonOverlay();
     result.textContent = "Choose a played move from the scorecard first.";
-    clearBoardComparison();
-    return;
-  }
-  const current = positionBeforePly(ply);
-  if (!current) {
-    result.textContent = "Could not reconstruct this position from the move list.";
-    clearBoardComparison();
     return;
   }
 
-  const playedSan = current.playedSan;
+  const current = positionBeforePly(ply);
+  if (!current) {
+    clearComparisonOverlay();
+    result.textContent = "Could not reconstruct this position from the move list.";
+    return;
+  }
+
   const choice = select.value;
+  const playedSan = current.playedSan;
   compareButton.disabled = true;
   compareButton.textContent = "Comparing…";
 
   try {
     if (choice === "stockfish") {
-      const recommendation = document.querySelector("#best-move-text")?.textContent || "";
-      const match = recommendation.match(/(?:Best move for \w+:|Stockfish recommends)\s*([^ (]+)/);
+      const text = document.querySelector("#best-move-text")?.textContent || "";
+      const match = text.match(/(?:Best move for \w+:|Stockfish recommends)\s*([^ (]+)/);
       if (!match) {
-        result.textContent = "Stockfish is still analyzing this move. Try again when its recommendation appears.";
-        clearBoardComparison();
+        clearComparisonOverlay();
+        result.textContent = "Stockfish is still analyzing this move. Try again after its recommendation appears.";
         return;
       }
-      const engineMove = match[1];
-      renderBoardComparison(current.chess, playedSan, engineMove, "Stockfish");
+      renderBoardComparison(current.chess, playedSan, match[1], "Stockfish");
       return;
     }
 
     const profile = profiles[choice];
     if (!profile?.username) {
-      result.textContent = "A searchable public game archive for Bobby Fischer is unavailable. Load a Fischer PGN to compare his move choices from real positions.";
-      clearBoardComparison();
+      clearComparisonOverlay();
+      result.textContent = "A searchable public game archive for Bobby Fischer is unavailable. Load a Fischer PGN to compare real positions.";
       return;
     }
 
@@ -226,8 +255,8 @@ async function compareWithPlayer() {
     const pgns = await getPlayerGames(profile);
     const candidates = findHistoricalMoves(pgns, profile);
     if (!candidates.length) {
+      clearComparisonOverlay();
       result.textContent = `No move records for ${profile.name} were found in the fetched game archives.`;
-      clearBoardComparison();
       return;
     }
 
@@ -235,9 +264,10 @@ async function compareWithPlayer() {
       .map((candidate) => ({ ...candidate, similarity: positionSimilarity(current.chess, candidate.before) }))
       .filter((candidate) => candidate.similarity >= 0.42)
       .sort((a, b) => b.similarity - a.similarity);
+
     if (!ranked.length) {
-      result.textContent = `No sufficiently similar position was found in the fetched ${profile.name} games (${pgns.length} games checked).`;
-      clearBoardComparison();
+      clearComparisonOverlay();
+      result.textContent = `No sufficiently similar position was found in ${profile.name}'s fetched games.`;
       return;
     }
 
@@ -245,12 +275,11 @@ async function compareWithPlayer() {
     const closeMatches = ranked.filter((candidate) => candidate.similarity >= best.similarity - 0.04);
     const counts = new Map();
     for (const candidate of closeMatches) counts.set(candidate.san, (counts.get(candidate.san) || 0) + 1);
-    const commonMove = [...counts].sort((a, b) => b[1] - a[1])[0][0];
-    result.textContent = `The closest ${profile.name} position matched ${Math.round(best.similarity * 100)}% of the board. Comparing move choices from ${closeMatches.length} similar position${closeMatches.length === 1 ? "" : "s"}.`;
-    renderBoardComparison(current.chess, playedSan, commonMove, profile.name);
+    const comparisonSan = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+    renderBoardComparison(current.chess, playedSan, comparisonSan, profile.name);
   } catch (error) {
+    clearComparisonOverlay();
     result.textContent = `Could not compare move choices: ${error.message}`;
-    clearBoardComparison();
   } finally {
     compareButton.disabled = false;
     compareButton.textContent = "Compare move";
@@ -259,27 +288,47 @@ async function compareWithPlayer() {
 
 function refreshAvailability() {
   compareButton.disabled = !selectedPly();
-  if (!selectedPly() && !result.dataset.userMessage) result.textContent = "Select a move from the scorecard to compare it.";
+  if (!selectedPly() && !result.dataset.userMessage) {
+    result.textContent = "Select a move from the scorecard to compare it.";
+  }
 }
 
 compareButton.addEventListener("click", () => {
   result.dataset.userMessage = "true";
   void compareWithPlayer();
 });
+
 select.addEventListener("change", () => {
   result.dataset.userMessage = "";
-  clearBoardComparison();
+  clearComparisonOverlay();
   result.textContent = "Select a move from the scorecard to compare it.";
 });
+
 document.querySelector("#move-list")?.addEventListener("click", (event) => {
   if (event.target.closest(".move-button")) {
     result.dataset.userMessage = "";
-    clearBoardComparison();
+    clearComparisonOverlay();
     result.textContent = "Select a move from the scorecard to compare it.";
     queueMicrotask(refreshAvailability);
   }
 });
+
 document.querySelectorAll("#start-button, #previous-button, #next-button, #end-button, #game-select")
-  .forEach((control) => control.addEventListener("click", () => setTimeout(() => { clearBoardComparison(); refreshAvailability(); }, 0)));
+  .forEach((control) => control.addEventListener("click", () => {
+    setTimeout(() => {
+      clearComparisonOverlay();
+      refreshAvailability();
+    }, 0);
+  }));
+
+window.addEventListener("resize", () => {
+  if (!board?.classList.contains("comparison-active")) return;
+  const activeMove = document.querySelector(".comparison-line-layer");
+  if (!activeMove) return;
+  // Re-drawing requires the currently selected comparison result and move context;
+  // the next comparison rerun will produce a fresh, correctly sized overlay.
+  clearComparisonOverlay();
+  void compareWithPlayer();
+});
 
 refreshAvailability();
