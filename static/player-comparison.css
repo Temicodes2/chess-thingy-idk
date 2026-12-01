@@ -41,6 +41,11 @@
   box-shadow: 0 14px 36px rgb(0 0 0 / 25%), 0 0 0 2px rgb(195 245 106 / 12%);
 }
 
+/* The absolute comparison overlay must use the board as its coordinate space. */
+.board {
+  position: relative;
+}
+
 .board .comparison-line-layer {
   position: absolute;
   inset: 0;
