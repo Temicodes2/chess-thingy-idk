@@ -36,3 +36,110 @@
   font-size: 10px;
   line-height: 1.55;
 }
+
+.board.comparison-active {
+  box-shadow: 0 14px 36px rgb(0 0 0 / 25%), 0 0 0 2px rgb(195 245 106 / 12%);
+}
+
+.board .comparison-arrow {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board .comparison-arrow-line {
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 45%));
+}
+
+.board .comparison-arrow-line.played {
+  stroke: #f0b86a;
+  stroke-dasharray: 9 7;
+}
+
+.board .comparison-arrow-line.comparison {
+  stroke: #c3f56a;
+}
+
+.board .comparison-from,
+.board .comparison-to,
+.board .comparison-best-from,
+.board .comparison-best-to,
+.board .comparison-matched {
+  box-shadow: inset 0 0 0 4px currentColor;
+}
+
+.board .comparison-from,
+.board .comparison-to {
+  color: #f0b86a;
+}
+
+.board .comparison-best-from,
+.board .comparison-best-to {
+  color: #c3f56a;
+}
+
+.board .comparison-matched {
+  color: #91d7ff;
+}
+
+.board .comparison-from::after,
+.board .comparison-to::after,
+.board .comparison-best-from::after,
+.board .comparison-best-to::after,
+.board .comparison-matched::after {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  z-index: 9;
+  border-radius: 999px;
+  color: #101511;
+  font-size: clamp(7px, 1.1vw, 10px);
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  width: 16px;
+  height: 16px;
+}
+
+.board .comparison-from::after { content: "Y"; background: #f0b86a; }
+.board .comparison-to::after { content: "Y"; background: #f0b86a; }
+.board .comparison-best-from::after { content: "B"; background: #c3f56a; }
+.board .comparison-best-to::after { content: "B"; background: #c3f56a; }
+.board .comparison-matched::after { content: "="; background: #91d7ff; }
+
+.player-comparison-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.player-comparison-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8f9d90;
+  font-size: 9px;
+}
+
+.player-comparison-legend i {
+  width: 18px;
+  height: 3px;
+  display: inline-block;
+  border-radius: 999px;
+}
+
+.player-comparison-legend .played-key i {
+  background: #f0b86a;
+}
+
+.player-comparison-legend .best-key i {
+  background: #c3f56a;
+}
