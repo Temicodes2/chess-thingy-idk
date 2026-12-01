@@ -1,20 +1,15 @@
-/* Chess.com-style move analysis accents */
-.quality-badge.best,
+/* Chess.com-style move-analysis colors and annotations */
 .quality-badge.excellent,
-.quality-badge.brilliant,
-.quality-badge.great { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.good { background: #78a43f; border-color: #95b85c; color: #fff; }
+.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
 .quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
 .quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
 .quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
 .quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
 
-.move-button.move-brilliant,
-.move-button.move-great,
 .move-button.move-excellent,
-.move-button.move-best { color: #82c341; }
-.move-button.move-good { color: #a7cf63; }
-.move-button.move-inaccuracy { color: #f2c94c; }
+.move-button.move-best,
+.move-button.move-good { color: #82c341; }
+.move-button.move-inaccuracy { color: #efc94c; }
 .move-button.move-mistake { color: #e9a23b; }
 .move-button.move-blunder { color: #ef5a55; }
 
@@ -31,17 +26,13 @@
   font-weight: 800;
   vertical-align: middle;
 }
-.move-analysis-tag.best, .move-analysis-tag.excellent { background: #557a33; }
-.move-analysis-tag.great { background: #43a047; }
-.move-analysis-tag.brilliant { background: #00bcd4; }
-.move-analysis-tag.good { background: #78a43f; }
+.move-analysis-tag.excellent,
+.move-analysis-tag.best,
+.move-analysis-tag.good { background: #557a33; }
 .move-analysis-tag.inaccuracy { background: #c4a63a; }
 .move-analysis-tag.mistake { background: #d58b2d; }
 .move-analysis-tag.blunder { background: #d64a45; }
 
-.explanation-panel[data-coach-state] {
-  border-top-color: #81b64c;
-}
 .explanation-panel[data-coach-state="mistake"],
 .explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
 .explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }

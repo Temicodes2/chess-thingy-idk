@@ -1,5 +1,5 @@
 (() => {
-  function classification(loss) {
+  function classify(loss) {
     if (!Number.isFinite(loss)) return null;
     if (loss < 0.08) return "Excellent";
     if (loss < 0.25) return "Good";
@@ -16,23 +16,22 @@
     const badge = document.querySelector("#quality-badge");
     if (badge) {
       const name = badge.textContent.trim();
-      if (name && name !== "—" && name !== "Unavailable") {
-        const panel = badge.closest(".explanation-panel");
-        const currentName = cssName(name);
-        const className = currentName.includes("inaccuracy") ? "inaccuracy"
-          : currentName.includes("mistake") ? "mistake"
-          : currentName.includes("blunder") ? "blunder"
-          : currentName.includes("good") || currentName.includes("excellent") ? "excellent"
+      const panel = badge.closest(".explanation-panel");
+      if (panel && name && name !== "—" && name !== "Unavailable") {
+        const lower = cssName(name);
+        panel.dataset.coachState = lower.includes("inaccuracy") ? "inaccuracy"
+          : lower.includes("mistake") ? "mistake"
+          : lower.includes("blunder") ? "blunder"
+          : lower.includes("good") || lower.includes("excellent") ? "excellent"
           : "neutral";
-        if (panel) panel.dataset.coachState = className;
       }
     }
 
     document.querySelectorAll(".move-button").forEach((button) => {
-      const title = button.title || "";
-      const match = title.match(/([^:]+): ([0-9.]+) pawn loss/);
+      const match = (button.title || "").match(/([^:]+): ([0-9.]+) pawn loss/);
       if (!match) return;
-      const name = classification(Number(match[2])) || match[1];
+      const loss = Number(match[2]);
+      const name = classify(loss) || match[1];
       const cssClass = cssName(name);
 
       let tag = button.parentElement?.querySelector(".move-analysis-tag");
@@ -49,22 +48,16 @@
         button.classList.remove(klass);
       }
       button.classList.add(`move-${cssClass}`);
-      button.title = `${name}: ${Number(match[2]).toFixed(2)} pawn loss`;
+      button.title = `${name}: ${loss.toFixed(2)} pawn loss`;
     });
 
-    const title = document.querySelector("#explanation-title")?.textContent || "";
-    const badgeText = badge?.textContent.trim() || "";
     const detail = document.querySelector("#explanation-detail");
-    if (detail && title && badgeText && badgeText !== "—") {
-      if (!detail.querySelector(".coach-alternative")) {
-        const bestMoveText = document.querySelector("#best-move-text")?.textContent || "";
-        if (/Best move|Stockfish recommends/i.test(bestMoveText)) {
-          const line = document.createElement("span");
-          line.className = "coach-alternative";
-          line.textContent = bestMoveText;
-          detail.append(line);
-        }
-      }
+    const bestMoveText = document.querySelector("#best-move-text")?.textContent || "";
+    if (detail && bestMoveText && /Best move|Stockfish recommends/i.test(bestMoveText) && !detail.querySelector(".coach-alternative")) {
+      const line = document.createElement("span");
+      line.className = "coach-alternative";
+      line.textContent = bestMoveText;
+      detail.append(line);
     }
   }
 
