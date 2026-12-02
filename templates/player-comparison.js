@@ -4,6 +4,7 @@ const select = document.querySelector("#player-choice");
 const compareButton = document.querySelector("#compare-move-button");
 const result = document.querySelector("#comparison-result");
 const board = document.querySelector("#board");
+const bestMoveButton = document.querySelector("#best-move-button");
 
 const profiles = {
   magnus: { name: "Magnus Carlsen", username: "magnuscarlsen" },
@@ -145,7 +146,7 @@ function getSquareCenter(squareName) {
   };
 }
 
-function drawComparisonArrow(from, to, kind) {
+function drawComparisonArrow(from, to, kind, laneOffset = 0) {
   if (!board || !from || !to) return;
   const start = getSquareCenter(from);
   const end = getSquareCenter(to);
@@ -164,12 +165,16 @@ function drawComparisonArrow(from, to, kind) {
   const distance = Math.hypot(dx, dy);
   if (distance < 1) return;
 
+  // When both options share a source or destination, separate their paths so
+  // neither colored arrow is hidden underneath the other.
+  const offsetX = -(dy / distance) * laneOffset;
+  const offsetY = (dx / distance) * laneOffset;
   const inset = 0.18;
   const startInset = 0.22;
-  const sx = start.x + dx * startInset;
-  const sy = start.y + dy * startInset;
-  const ex = end.x - dx * inset;
-  const ey = end.y - dy * inset;
+  const sx = start.x + dx * startInset + offsetX;
+  const sy = start.y + dy * startInset + offsetY;
+  const ex = end.x - dx * inset + offsetX;
+  const ey = end.y - dy * inset + offsetY;
   const lineDx = ex - sx;
   const lineDy = ey - sy;
   const lineLength = Math.hypot(lineDx, lineDy);
@@ -184,7 +189,7 @@ function drawComparisonArrow(from, to, kind) {
   layer.append(line);
 }
 
-function paintMove(chess, san, kind) {
+function paintMove(chess, san, kind, laneOffset = 0) {
   const move = getMoveSquares(chess, san);
   if (!move) return null;
 
@@ -192,7 +197,7 @@ function paintMove(chess, san, kind) {
   const toSquare = board?.querySelector(`[data-square="${move.to}"]`);
   fromSquare?.classList.add(kind === "played" ? "comparison-from" : "comparison-best-from");
   toSquare?.classList.add(kind === "played" ? "comparison-to" : "comparison-best-to");
-  drawComparisonArrow(move.from, move.to, kind);
+  drawComparisonArrow(move.from, move.to, kind, laneOffset);
   return move;
 }
 
@@ -200,8 +205,13 @@ function renderBoardComparison(chess, playedSan, comparisonSan, name) {
   clearComparisonOverlay();
   board?.classList.add("comparison-active");
 
-  const playedMove = paintMove(chess, playedSan, "played");
-  const comparisonMove = paintMove(chess, comparisonSan, "comparison");
+  const playedSquares = getMoveSquares(chess, playedSan);
+  const comparisonSquares = getMoveSquares(chess, comparisonSan);
+  const sharesEndpoint = playedSquares && comparisonSquares && (
+    playedSquares.from === comparisonSquares.from || playedSquares.to === comparisonSquares.to
+  );
+  const playedMove = paintMove(chess, playedSan, "played", sharesEndpoint ? -5 : 0);
+  const comparisonMove = paintMove(chess, comparisonSan, "comparison", sharesEndpoint ? 5 : 0);
 
   if (playedMove && comparisonMove && playedMove.from === comparisonMove.from && playedMove.to === comparisonMove.to) {
     board?.querySelector(`[data-square="${playedMove.from}"]`)?.classList.add("comparison-matched");
@@ -210,6 +220,22 @@ function renderBoardComparison(chess, playedSan, comparisonSan, name) {
 
   result.textContent = `You played ${playedSan}. ${name} would play ${comparisonSan}.${playedSan === comparisonSan ? " The moves match." : " The colored board lines show the two choices from this position."}`;
 }
+
+function refreshBestMoveArrow() {
+  if (!board) return;
+  board.querySelectorAll(".best-move-line-layer").forEach((layer) => layer.remove());
+  if (!bestMoveButton || bestMoveButton.textContent !== "Return to position") return;
+
+  const from = board.querySelector(".best-move-from")?.dataset.square;
+  const to = board.querySelector(".best-move-to")?.dataset.square;
+  if (!from || !to) return;
+  drawComparisonArrow(from, to, "best");
+}
+
+bestMoveButton?.addEventListener("click", () => {
+  // app.js rebuilds the board earlier in this same click event.
+  queueMicrotask(refreshBestMoveArrow);
+});
 
 async function compareWithPlayer() {
   const ply = selectedPly();
@@ -322,13 +348,13 @@ document.querySelectorAll("#start-button, #previous-button, #next-button, #end-b
   }));
 
 window.addEventListener("resize", () => {
-  if (!board?.classList.contains("comparison-active")) return;
-  const activeMove = document.querySelector(".comparison-line-layer");
-  if (!activeMove) return;
-  // Re-drawing requires the currently selected comparison result and move context;
-  // the next comparison rerun will produce a fresh, correctly sized overlay.
-  clearComparisonOverlay();
-  void compareWithPlayer();
+  if (board?.classList.contains("comparison-active")) {
+    const resultText = result.textContent;
+    clearComparisonOverlay();
+    if (resultText.startsWith("You played ")) void compareWithPlayer();
+    return;
+  }
+  refreshBestMoveArrow();
 });
 
 refreshAvailability();
