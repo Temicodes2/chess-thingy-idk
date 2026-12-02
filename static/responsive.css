@@ -81,7 +81,128 @@
   color: #b4e17d;
 }
 
+/* Give the review workspace a little more room without overwhelming the page. */
+.app-shell {
+  width: min(1320px, 100%);
+  padding-right: clamp(24px, 3vw, 38px);
+  padding-left: clamp(24px, 3vw, 38px);
+}
+
+main {
+  padding-top: 42px;
+}
+
+.page-heading {
+  margin-bottom: 23px;
+}
+
+.workspace {
+  grid-template-columns: minmax(225px, 0.8fr) minmax(420px, 1.35fr) minmax(300px, 0.95fr);
+  gap: 22px;
+}
+
+.board-wrap {
+  width: min(100%, 60vh);
+  padding-bottom: 22px;
+}
+
+.game-strip {
+  min-height: 52px;
+  margin-bottom: 14px;
+}
+
+.panel {
+  padding: 16px 17px;
+  border-radius: 9px;
+}
+
+.analysis-column {
+  gap: 12px;
+}
+
+.panel-heading {
+  margin-bottom: 17px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+.score-row {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.score-card {
+  gap: 7px;
+  padding: 12px 13px;
+}
+
+.score-card strong {
+  font-size: 22px;
+}
+
+.evaluation-bar {
+  height: 17px;
+}
+
+.best-move-row {
+  gap: 11px;
+  margin-top: 15px;
+  padding-top: 14px;
+}
+
+.best-move-button {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.best-move-text {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.board-controls {
+  min-height: 50px;
+  gap: 9px;
+}
+
+.icon-button {
+  width: 40px;
+  height: 38px;
+  font-size: 14px;
+}
+
+.move-indicator {
+  min-width: 155px;
+  font-size: 11px;
+}
+
+@media (max-width: 1050px) {
+  .workspace {
+    grid-template-columns: minmax(190px, 0.75fr) minmax(340px, 1.25fr) minmax(265px, 0.9fr);
+    gap: 16px;
+  }
+}
+
 @media (max-width: 650px) {
+  .app-shell {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  main {
+    padding-top: 30px;
+  }
+
+  .workspace {
+    gap: 14px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
   .explanation-panel {
     padding: 15px;
   }
