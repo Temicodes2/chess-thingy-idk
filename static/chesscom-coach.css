@@ -1,48 +1,19 @@
-/* Chess.com-style move-analysis colors and annotations */
-.quality-badge.excellent,
-.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
-.quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
-.quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
-.quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
-
-.move-button.move-excellent,
-.move-button.move-best,
-.move-button.move-good { color: #82c341; }
-.move-button.move-inaccuracy { color: #efc94c; }
-.move-button.move-mistake { color: #e9a23b; }
-.move-button.move-blunder { color: #ef5a55; }
-
-.move-analysis-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.move-analysis-tag.excellent,
-.move-analysis-tag.best,
-.move-analysis-tag.good { background: #557a33; }
-.move-analysis-tag.inaccuracy { background: #c4a63a; }
-.move-analysis-tag.mistake { background: #d58b2d; }
-.move-analysis-tag.blunder { background: #d64a45; }
-
-.explanation-panel[data-coach-state="mistake"],
-.explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
-.explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }
-.explanation-panel[data-coach-state="good"],
-.explanation-panel[data-coach-state="excellent"] { border-top-color: #81b64c; }
-
-.coach-alternative {
-  display: block;
-  margin-top: 7px;
-  color: #b7c7b3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+/* Electric Neon: deep charcoal and high-voltage cyan/magenta, techno typography */
+:root { color-scheme: dark; --accent: #00f5ff; }
+html body { color: #e8fdff; background: radial-gradient(ellipse at 50% -20%, #21204d, transparent 48%), #080b14; font-family: "Arial", "Helvetica Neue", sans-serif; }
+html body :is(h1,h2,.brand,.score-card strong) { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; letter-spacing: .015em; }
+html body .topbar { border-color: #243242; }
+html body .brand, html body :is(h1,h2,.player-name) { color: #f0fcff; }
+html body .brand-mark, html body .eyebrow { color: #00f5ff; }
+html body .brand-accent { color: #ff49ca; }
+html body .workspace .panel, html body .games-menu-dialog, html body .promotion-dialog { border: 1px solid #285064; border-radius: 8px; color: #e8fdff; background: #101725; box-shadow: 0 0 18px rgb(0 245 255 / 9%); }
+html body .explanation-panel { border-top: 3px solid #ff49ca; background: #17152b; }
+html body .board { border: 2px solid #00f5ff; border-radius: 4px; box-shadow: 0 0 22px rgb(0 245 255 / 25%); }
+html body .square.light { background: #c9e8ed; } html body .square.dark { background: #345b78; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid #00f5ff; border-radius: 5px; color: #071016; background: #00d9e8; box-shadow: 0 0 10px rgb(0 245 255 / 20%); font-weight: 800; }
+html body .icon-button:not(.primary-control) { color: #00f5ff; background: #101725; }
+html body .dropzone { border-color: #ff49ca; border-radius: 6px; color: #d5e5ee; background: #121527; }
+html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color: #285064; border-radius: 5px; color: #e8fdff; background: #080b14; }
+html body .score-card, html body .black-score-card { border-color: #285064; border-radius: 5px; background: #151d2b; }
+html body .score-card strong, html body .explanation-text { color: #f0fcff; }
+html body footer { color: #7f9db0; }
