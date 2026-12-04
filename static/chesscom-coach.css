@@ -1,48 +1,18 @@
-/* Chess.com-style move-analysis colors and annotations */
-.quality-badge.excellent,
-.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
-.quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
-.quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
-.quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
-
-.move-button.move-excellent,
-.move-button.move-best,
-.move-button.move-good { color: #82c341; }
-.move-button.move-inaccuracy { color: #efc94c; }
-.move-button.move-mistake { color: #e9a23b; }
-.move-button.move-blunder { color: #ef5a55; }
-
-.move-analysis-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.move-analysis-tag.excellent,
-.move-analysis-tag.best,
-.move-analysis-tag.good { background: #557a33; }
-.move-analysis-tag.inaccuracy { background: #c4a63a; }
-.move-analysis-tag.mistake { background: #d58b2d; }
-.move-analysis-tag.blunder { background: #d64a45; }
-
-.explanation-panel[data-coach-state="mistake"],
-.explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
-.explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }
-.explanation-panel[data-coach-state="good"],
-.explanation-panel[data-coach-state="excellent"] { border-top-color: #81b64c; }
-
-.coach-alternative {
-  display: block;
-  margin-top: 7px;
-  color: #b7c7b3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+/* Glassmorphism: cool frosted glass cards and geometric modern typography */
+:root { color-scheme: dark; --accent: #9edbff; }
+html body { color: #f0f7ff; background: radial-gradient(ellipse at 20% 5%, #254e75, transparent 42%), linear-gradient(135deg,#121a2b,#16243a 60%,#111829); font-family: "Segoe UI", "Helvetica Neue", sans-serif; }
+html body :is(h1,h2,.brand,.score-card strong) { font-family: "Segoe UI", "Helvetica Neue", sans-serif; font-weight: 700; letter-spacing: -.03em; }
+html body .topbar { border-color: rgb(199 228 255 / 18%); }
+html body .brand, html body :is(h1,h2,.player-name) { color: #f0f7ff; }
+html body .brand-mark, html body .eyebrow { color: #9edbff; }
+html body .brand-accent { color: #c1cbed; }
+html body .workspace .panel, html body .games-menu-dialog, html body .promotion-dialog { border: 1px solid rgb(190 223 255 / 23%); border-radius: 16px; color: #f0f7ff; background: rgb(229 242 255 / 9%); backdrop-filter: blur(20px); box-shadow: 0 18px 45px rgb(0 0 0 / 22%); }
+html body .explanation-panel { border-top: 3px solid #9edbff; background: rgb(187 224 255 / 11%); }
+html body .board { border: 2px solid rgb(205 232 255 / 65%); border-radius: 12px; box-shadow: 0 16px 38px rgb(0 0 0 / 27%); }
+html body .square.light { background: #d9e5ed; } html body .square.dark { background: #587a9b; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid rgb(199 228 255 / 38%); border-radius: 10px; color: #f4f9ff; background: rgb(100 164 218 / 24%); box-shadow: none; }
+html body .dropzone { border-color: rgb(158 219 255 / 62%); border-radius: 14px; color: #d8ebff; background: rgb(213 237 255 / 7%); }
+html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color: rgb(199 228 255 / 30%); border-radius: 10px; color: #f0f7ff; background: rgb(8 19 36 / 40%); }
+html body .score-card, html body .black-score-card { border-color: rgb(199 228 255 / 20%); border-radius: 11px; background: rgb(213 237 255 / 8%); }
+html body .score-card strong, html body .explanation-text { color: #f0f7ff; }
+html body footer { color: #a9bed3; }
