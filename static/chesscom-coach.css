@@ -1,48 +1,19 @@
-/* Chess.com-style move-analysis colors and annotations */
-.quality-badge.excellent,
-.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
-.quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
-.quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
-.quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
-
-.move-button.move-excellent,
-.move-button.move-best,
-.move-button.move-good { color: #82c341; }
-.move-button.move-inaccuracy { color: #efc94c; }
-.move-button.move-mistake { color: #e9a23b; }
-.move-button.move-blunder { color: #ef5a55; }
-
-.move-analysis-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.move-analysis-tag.excellent,
-.move-analysis-tag.best,
-.move-analysis-tag.good { background: #557a33; }
-.move-analysis-tag.inaccuracy { background: #c4a63a; }
-.move-analysis-tag.mistake { background: #d58b2d; }
-.move-analysis-tag.blunder { background: #d64a45; }
-
-.explanation-panel[data-coach-state="mistake"],
-.explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
-.explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }
-.explanation-panel[data-coach-state="good"],
-.explanation-panel[data-coach-state="excellent"] { border-top-color: #81b64c; }
-
-.coach-alternative {
-  display: block;
-  margin-top: 7px;
-  color: #b7c7b3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+/* Retro Terminal: phosphor green, CRT-inspired monospace everywhere */
+:root { color-scheme: dark; --accent: #7bff77; }
+html body { color: #a9ffa4; background: #07110a; font-family: "Courier New", "Lucida Console", monospace; }
+html body :is(h1,h2,.brand,.score-card strong,button,input,select) { font-family: "Courier New", "Lucida Console", monospace; font-weight: 700; letter-spacing: .025em; }
+html body .topbar { border-bottom: 1px dashed #397b3d; }
+html body .brand, html body :is(h1,h2,.player-name) { color: #c4ffc0; }
+html body .brand-mark, html body .eyebrow { color: #7bff77; }
+html body .brand-accent { color: #5fbc66; }
+html body .workspace .panel, html body .games-menu-dialog, html body .promotion-dialog { border: 1px solid #397b3d; border-radius: 0; color: #a9ffa4; background: #0b190d; box-shadow: 0 0 12px rgb(91 255 104 / 9%); }
+html body .explanation-panel { border-top: 3px dashed #7bff77; background: #0e1e10; }
+html body .board { border: 2px solid #7bff77; border-radius: 0; box-shadow: 0 0 14px rgb(91 255 104 / 18%); }
+html body .square.light { background: #d5e8c5; } html body .square.dark { background: #427046; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid #7bff77; border-radius: 0; color: #07110a; background: #7bff77; box-shadow: none; font-family: "Courier New", monospace; font-weight: 700; }
+html body .icon-button:not(.primary-control) { color: #7bff77; background: #0b190d; }
+html body .dropzone { border: 1px dashed #7bff77; border-radius: 0; color: #a9ffa4; background: #0b190d; }
+html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border: 1px solid #397b3d; border-radius: 0; color: #a9ffa4; background: #07110a; font-family: "Courier New", monospace; }
+html body .score-card, html body .black-score-card { border-color: #397b3d; border-radius: 0; background: #0d1b0f; }
+html body .score-card strong, html body .explanation-text { color: #c4ffc0; }
+html body footer { color: #5fbc66; font-family: "Courier New", monospace; }
