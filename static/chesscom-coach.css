@@ -1,48 +1,19 @@
-/* Chess.com-style move-analysis colors and annotations */
-.quality-badge.excellent,
-.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
-.quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
-.quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
-.quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
-
-.move-button.move-excellent,
-.move-button.move-best,
-.move-button.move-good { color: #82c341; }
-.move-button.move-inaccuracy { color: #efc94c; }
-.move-button.move-mistake { color: #e9a23b; }
-.move-button.move-blunder { color: #ef5a55; }
-
-.move-analysis-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.move-analysis-tag.excellent,
-.move-analysis-tag.best,
-.move-analysis-tag.good { background: #557a33; }
-.move-analysis-tag.inaccuracy { background: #c4a63a; }
-.move-analysis-tag.mistake { background: #d58b2d; }
-.move-analysis-tag.blunder { background: #d64a45; }
-
-.explanation-panel[data-coach-state="mistake"],
-.explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
-.explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }
-.explanation-panel[data-coach-state="good"],
-.explanation-panel[data-coach-state="excellent"] { border-top-color: #81b64c; }
-
-.coach-alternative {
-  display: block;
-  margin-top: 7px;
-  color: #b7c7b3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+/* Premium Chess Club: midnight navy, antique gold, refined serif display typography */
+:root { color-scheme: dark; --accent: #c9a85c; }
+html body { color: #eee8d8; background: radial-gradient(ellipse at 50% -20%, #263149, transparent 52%), #111722; font-family: "Palatino Linotype", Palatino, Georgia, serif; }
+html body :is(h1,h2,.brand,.score-card strong) { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-weight: 700; letter-spacing: .01em; }
+html body .topbar { border-color: #41404a; }
+html body .brand, html body :is(h1,h2,.player-name) { color: #f4eedf; }
+html body .brand-mark, html body .eyebrow { color: #d2b66f; }
+html body .brand-accent { color: #c8c0aa; }
+html body .workspace .panel, html body .games-menu-dialog, html body .promotion-dialog { border: 1px solid #554c3b; border-radius: 10px; color: #eee8d8; background: #1b2330; box-shadow: 0 12px 30px rgb(0 0 0 / 23%); }
+html body .explanation-panel { border-top: 3px solid #c9a85c; background: #222c3a; }
+html body .board { border: 2px solid #bd9f5f; border-radius: 5px; box-shadow: 0 12px 32px rgb(0 0 0 / 32%); }
+html body .square.light { background: #e6ddc9; } html body .square.dark { background: #526b61; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid #907844; border-radius: 6px; color: #f5e8c1; background: #3b3426; box-shadow: none; }
+html body .icon-button.primary-control { color: #171b20; background: #c9a85c; }
+html body .dropzone { border-color: #9d8754; border-radius: 8px; color: #d5cfbd; background: #1b2330; }
+html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color: #514d43; border-radius: 6px; color: #eee8d8; background: #131a24; }
+html body .score-card, html body .black-score-card { border-color: #514d43; border-radius: 7px; background: #232b35; }
+html body .score-card strong, html body .explanation-text { color: #f4eedf; }
+html body footer { color: #aca58f; }
