@@ -1,0 +1,45 @@
+/* Theme switcher: selectable palettes and type systems, independent of branch. */
+:root { --theme-bg:#100d25; --theme-fg:#eafffb; --theme-muted:#a7a0ce; --theme-accent:#34f5d0; --theme-panel:#191337; --theme-border:#34f5d0; --theme-control:#100d25; --theme-board-light:#f5ecff; --theme-board-dark:#6848a8; --theme-button-fg:#100d25; --theme-font:"Courier New", monospace; --theme-display:"Courier New", monospace; }
+body[data-theme="arcade"] { color-scheme:dark; --theme-bg:#100d25; --theme-fg:#eafffb; --theme-muted:#a7a0ce; --theme-accent:#34f5d0; --theme-panel:#191337; --theme-border:#34f5d0; --theme-control:#100d25; --theme-board-light:#f5ecff; --theme-board-dark:#6848a8; --theme-button-fg:#100d25; --theme-font:"Courier New", monospace; --theme-display:"Courier New", monospace; }
+body[data-theme="bold-flat"] { color-scheme:light; --theme-bg:#f3f0e8; --theme-fg:#25231f; --theme-muted:#716b60; --theme-accent:#d94b36; --theme-panel:#fffdf7; --theme-border:#27251f; --theme-control:#fff; --theme-board-light:#f0e4c9; --theme-board-dark:#6d8561; --theme-button-fg:#fff; --theme-font:"Arial", sans-serif; --theme-display:"Arial Black", Arial, sans-serif; }
+body[data-theme="dark-luxury"], body[data-theme="dark-luxury-clean"] { color-scheme:dark; --theme-bg:#111318; --theme-fg:#eee9df; --theme-muted:#aaa396; --theme-accent:#c9a86a; --theme-panel:#1c1e23; --theme-border:#514737; --theme-control:#15171c; --theme-board-light:#e4d8c0; --theme-board-dark:#596c5c; --theme-button-fg:#161719; --theme-font:"Inter", "Segoe UI", sans-serif; --theme-display:"Cormorant Garamond", Georgia, serif; }
+body[data-theme="editorial"] { color-scheme:light; --theme-bg:#f4f0e8; --theme-fg:#282724; --theme-muted:#746c62; --theme-accent:#b53a32; --theme-panel:#fcfaf5; --theme-border:#ded7ca; --theme-control:#fffdf8; --theme-board-light:#e9e0cf; --theme-board-dark:#78846e; --theme-button-fg:#fffaf2; --theme-font:Didot, "Bodoni 72", "Palatino Linotype", Georgia, serif; --theme-display:Didot, "Bodoni 72", "Palatino Linotype", Georgia, serif; }
+body[data-theme="electric-neon"] { color-scheme:dark; --theme-bg:#080b14; --theme-fg:#e8fdff; --theme-muted:#7f9db0; --theme-accent:#00f5ff; --theme-panel:#101725; --theme-border:#285064; --theme-control:#080b14; --theme-board-light:#c9e8ed; --theme-board-dark:#345b78; --theme-button-fg:#071016; --theme-font:"Arial", sans-serif; --theme-display:"Arial Black", Arial, sans-serif; }
+body[data-theme="glass-nature"] { color-scheme:dark; --theme-bg:#12231d; --theme-fg:#e8f4e8; --theme-muted:#b4cabb; --theme-accent:#a7e6a1; --theme-panel:rgb(233 255 237 / 8%); --theme-border:rgb(207 239 211 / 28%); --theme-control:rgb(5 24 17 / 42%); --theme-board-light:#e4e6d3; --theme-board-dark:#668d72; --theme-button-fg:#eff8ed; --theme-font:"Avenir Next", Avenir, "Segoe UI", sans-serif; --theme-display:"Avenir Next", Avenir, "Segoe UI", sans-serif; }
+body[data-theme="glassmorphism"] { color-scheme:dark; --theme-bg:#121a2b; --theme-fg:#f0f7ff; --theme-muted:#a9bed3; --theme-accent:#9edbff; --theme-panel:rgb(229 242 255 / 9%); --theme-border:rgb(190 223 255 / 28%); --theme-control:rgb(8 19 36 / 40%); --theme-board-light:#d9e5ed; --theme-board-dark:#587a9b; --theme-button-fg:#f4f9ff; --theme-font:"Segoe UI", "Helvetica Neue", sans-serif; --theme-display:"Segoe UI", "Helvetica Neue", sans-serif; }
+body[data-theme="minimal-scandinavian"] { color-scheme:light; --theme-bg:#f4f5f1; --theme-fg:#28332f; --theme-muted:#78877e; --theme-accent:#557a68; --theme-panel:#fff; --theme-border:#e0e4dd; --theme-control:#fff; --theme-board-light:#e9e9dc; --theme-board-dark:#829786; --theme-button-fg:#fff; --theme-font:"Avenir Next", Avenir, "Segoe UI", sans-serif; --theme-display:"Avenir Next", Avenir, "Segoe UI", sans-serif; }
+body[data-theme="pastel-playful"] { color-scheme:light; --theme-bg:#fff5f5; --theme-fg:#393047; --theme-muted:#81758d; --theme-accent:#db71a3; --theme-panel:#fffafd; --theme-border:#f0d7e5; --theme-control:#fff; --theme-board-light:#f7e6cb; --theme-board-dark:#a6c4a0; --theme-button-fg:#fff; --theme-font:"Nunito", "Trebuchet MS", sans-serif; --theme-display:"Nunito", "Trebuchet MS", sans-serif; }
+body[data-theme="premium-chess-club"] { color-scheme:dark; --theme-bg:#111722; --theme-fg:#eee8d8; --theme-muted:#aca58f; --theme-accent:#c9a85c; --theme-panel:#1b2330; --theme-border:#554c3b; --theme-control:#131a24; --theme-board-light:#e6ddc9; --theme-board-dark:#526b61; --theme-button-fg:#f5e8c1; --theme-font:"Palatino Linotype", Palatino, Georgia, serif; --theme-display:"Palatino Linotype", Palatino, Georgia, serif; }
+body[data-theme="retro-terminal"] { color-scheme:dark; --theme-bg:#07110a; --theme-fg:#a9ffa4; --theme-muted:#5fbc66; --theme-accent:#7bff77; --theme-panel:#0b190d; --theme-border:#397b3d; --theme-control:#07110a; --theme-board-light:#d5e8c5; --theme-board-dark:#427046; --theme-button-fg:#07110a; --theme-font:"Courier New", "Lucida Console", monospace; --theme-display:"Courier New", "Lucida Console", monospace; }
+body[data-theme="warm-modern"] { color-scheme:light; --theme-bg:#f5efe7; --theme-fg:#30251f; --theme-muted:#806b5c; --theme-accent:#c65b3b; --theme-panel:#fffaf4; --theme-border:#e5d7c8; --theme-control:#fffdf9; --theme-board-light:#f4e7d2; --theme-board-dark:#ad795d; --theme-button-fg:#fffaf4; --theme-font:"Segoe UI", "Helvetica Neue", sans-serif; --theme-display:"Segoe UI", "Helvetica Neue", sans-serif; }
+
+html body[data-theme] { color:var(--theme-fg); background-color:var(--theme-bg); background-image:none; font-family:var(--theme-font); }
+html body[data-theme] :is(h1,h2,.brand,.score-card strong) { color:var(--theme-fg); font-family:var(--theme-display); }
+html body[data-theme] :is(.topbar,.panel,.games-menu-dialog,.promotion-dialog,.score-card,.black-score-card,.dropzone) { border-color:var(--theme-border); }
+html body[data-theme] .topbar { background:transparent; }
+html body[data-theme] :is(.workspace .panel,.games-menu-dialog,.promotion-dialog) { color:var(--theme-fg); background-color:var(--theme-panel); }
+html body[data-theme] :is(.panel,.games-menu-dialog,.promotion-dialog,.score-card,.black-score-card) { box-shadow:0 8px 26px rgb(0 0 0 / 10%); }
+html body[data-theme] :is(.page-subtitle,.topbar-meta,.engine-indicator,.dropzone,.best-move-text,.explanation-detail,footer) { color:var(--theme-muted); }
+html body[data-theme] :is(.brand,.player-name,.explanation-text,.score-card strong) { color:var(--theme-fg); }
+html body[data-theme] :is(.brand-mark,.brand-accent,.eyebrow,.drop-icon) { color:var(--theme-accent); }
+html body[data-theme] .explanation-panel { border-top:3px solid var(--theme-accent); background-color:color-mix(in srgb,var(--theme-panel) 84%,var(--theme-accent)); }
+html body[data-theme] .board { border-color:var(--theme-border); }
+html body[data-theme] .square.light { background:var(--theme-board-light); }
+html body[data-theme] .square.dark { background:var(--theme-board-dark); }
+html body[data-theme] :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color:var(--theme-border); color:var(--theme-fg); background:var(--theme-control); }
+html body[data-theme] :is(.open-button,.best-move-button,.icon-button.primary-control) { border-color:var(--theme-accent); color:var(--theme-button-fg); background:var(--theme-accent); font-family:var(--theme-font); }
+html body[data-theme] .icon-button:not(.primary-control) { border-color:var(--theme-border); color:var(--theme-fg); background:var(--theme-panel); }
+html body[data-theme] .dropzone { border-color:var(--theme-border); background:var(--theme-panel); }
+html body[data-theme] .score-card, html body[data-theme] .black-score-card { background:var(--theme-panel); }
+html body[data-theme] .move-button { color:var(--theme-fg); }
+html body[data-theme] .theme-toggle { color:var(--theme-fg); border-color:var(--theme-border); background:var(--theme-panel); }
+html body[data-theme] .theme-option { color:var(--theme-fg); background:var(--theme-panel); }
+html body[data-theme] .theme-option:hover, html body[data-theme] .theme-option[aria-pressed="true"] { color:var(--theme-accent); background:var(--theme-control); }
+.theme-picker { position:relative; z-index:20; }
+.theme-toggle { padding:7px 10px; border:1px solid #405047; border-radius:7px; color:#e8eee8; background:#1b241d; font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.theme-toggle:hover { border-color:var(--theme-accent); }
+.theme-menu { position:absolute; top:calc(100% + 8px); right:0; z-index:30; width:min(230px, calc(100vw - 32px)); max-height:min(65vh, 420px); overflow:auto; padding:6px; border:1px solid var(--theme-border); border-radius:9px; background:var(--theme-panel); box-shadow:0 14px 36px rgb(0 0 0 / 24%); }
+.theme-menu[hidden] { display:none; }
+.theme-option { display:block; width:100%; padding:8px 10px; border:0; border-radius:5px; text-align:left; font:inherit; font-size:12px; cursor:pointer; }
+.theme-option:hover, .theme-option[aria-pressed="true"] { font-weight:700; }
+@media (max-width:560px) { .theme-toggle { padding:6px 7px; font-size:10px; } .topbar-meta { gap:8px; } }

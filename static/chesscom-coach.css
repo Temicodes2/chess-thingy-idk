@@ -1,7 +1,7 @@
-/* Editorial: ink, paper, a restrained vermilion accent, elegant literary serif */
+/* Editorial: ink, paper, restrained vermilion, and a high-contrast book serif. */
 :root { color-scheme: light; --accent: #b53a32; }
-html body { color: #282724; background: #f4f0e8; font-family: Georgia, "Times New Roman", serif; }
-html body :is(h1,h2,.brand,.score-card strong) { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -.025em; }
+html body { color: #282724; background: #f4f0e8; font-family: Didot, "Bodoni 72", "Palatino Linotype", Georgia, serif; }
+html body :is(h1,h2,.brand,.score-card strong) { font-family: Didot, "Bodoni 72", "Palatino Linotype", Georgia, serif; font-weight: 700; letter-spacing: -.025em; }
 html body .topbar { border-color: #d9d2c5; }
 html body .brand, html body :is(h1,h2,.player-name) { color: #282724; }
 html body .brand-mark, html body .eyebrow { color: #b53a32; }
@@ -11,10 +11,10 @@ html body .explanation-panel { border-top: 3px solid #b53a32; background: #f7eae
 html body .explanation-panel :is(h2,.explanation-text) { color: #282724; }
 html body .board { border: 2px solid #393832; border-radius: 2px; box-shadow: none; }
 html body .square.light { background: #e9e0cf; } html body .square.dark { background: #78846e; }
-html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid #8e302b; border-radius: 3px; color: #fffaf2; background: #b53a32; box-shadow: none; font-family: Georgia, serif; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid #8e302b; border-radius: 3px; color: #fffaf2; background: #b53a32; box-shadow: none; font-family: Didot, "Bodoni 72", Georgia, serif; }
 html body .icon-button:not(.primary-control) { border-color: #d4cbbd; color: #403c34; background: #fcfaf5; }
 html body .dropzone { border-color: #c18a7e; border-radius: 3px; color: #5a5048; background: #faf5ee; }
 html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color: #d4cbbd; border-radius: 3px; color: #282724; background: #fffdf8; }
 html body .score-card, html body .black-score-card { border-color: #ded7ca; border-radius: 3px; background: #f8f4ec; }
 html body .score-card strong, html body .explanation-text { color: #282724; }
-html body footer { color: #746c62; font-family: Georgia, serif; }
+html body footer { color: #746c62; font-family: Didot, "Bodoni 72", Georgia, serif; }
