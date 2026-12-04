@@ -1,48 +1,19 @@
-/* Chess.com-style move-analysis colors and annotations */
-.quality-badge.excellent,
-.quality-badge.good { background: #557a33; border-color: #81a65d; color: #fff; }
-.quality-badge.inaccuracy { background: #b59b3a; border-color: #d1bb57; color: #fff; }
-.quality-badge.mistake { background: #c89138; border-color: #dfaa4f; color: #fff; }
-.quality-badge.blunder { background: #bd4b42; border-color: #dc645b; color: #fff; }
-.quality-badge.neutral { background: #303a32; border-color: #3c493f; color: #bfc9bf; }
-
-.move-button.move-excellent,
-.move-button.move-best,
-.move-button.move-good { color: #82c341; }
-.move-button.move-inaccuracy { color: #efc94c; }
-.move-button.move-mistake { color: #e9a23b; }
-.move-button.move-blunder { color: #ef5a55; }
-
-.move-analysis-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  vertical-align: middle;
-}
-.move-analysis-tag.excellent,
-.move-analysis-tag.best,
-.move-analysis-tag.good { background: #557a33; }
-.move-analysis-tag.inaccuracy { background: #c4a63a; }
-.move-analysis-tag.mistake { background: #d58b2d; }
-.move-analysis-tag.blunder { background: #d64a45; }
-
-.explanation-panel[data-coach-state="mistake"],
-.explanation-panel[data-coach-state="blunder"] { border-top-color: #d64a45; }
-.explanation-panel[data-coach-state="inaccuracy"] { border-top-color: #c4a63a; }
-.explanation-panel[data-coach-state="good"],
-.explanation-panel[data-coach-state="excellent"] { border-top-color: #81b64c; }
-
-.coach-alternative {
-  display: block;
-  margin-top: 7px;
-  color: #b7c7b3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+/* Glass Nature: forest tones, translucent surfaces, rounded botanical softness */
+:root { color-scheme: dark; --accent: #a7e6a1; }
+html body { color: #e8f4e8; background: radial-gradient(ellipse at 15% 0%, #274a3c 0, transparent 38%), linear-gradient(135deg,#10221d,#172a23 55%,#111d19); font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+html body :is(h1,h2,.brand,.score-card strong) { font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; font-weight: 750; letter-spacing: -.025em; }
+html body .topbar { border-color: rgb(205 236 203 / 18%); }
+html body .brand, html body :is(h1,h2,.player-name) { color: #edf7e9; }
+html body .brand-mark, html body .eyebrow { color: #a7e6a1; }
+html body .brand-accent { color: #b6d6c1; }
+html body .workspace .panel, html body .games-menu-dialog, html body .promotion-dialog { border: 1px solid rgb(207 239 211 / 22%); border-radius: 18px; color: #e8f4e8; background: rgb(233 255 237 / 8%); backdrop-filter: blur(18px); box-shadow: 0 14px 36px rgb(3 17 12 / 25%); }
+html body .explanation-panel { border-top: 3px solid #a7e6a1; background: rgb(155 221 167 / 12%); }
+html body .board { border: 2px solid #bad7bd; border-radius: 12px; box-shadow: 0 14px 40px rgb(0 0 0 / 28%); }
+html body .square.light { background: #e4e6d3; } html body .square.dark { background: #668d72; }
+html body .open-button, html body .best-move-button, html body .icon-button { border: 1px solid rgb(201 235 204 / 38%); border-radius: 12px; color: #eff8ed; background: rgb(167 230 161 / 20%); box-shadow: none; }
+html body .open-button:hover, html body .best-move-button:hover:not(:disabled), html body .icon-button:hover:not(:disabled) { background: rgb(167 230 161 / 35%); }
+html body .dropzone { border-color: rgb(167 230 161 / 62%); border-radius: 14px; color: #d3e9d8; background: rgb(221 255 228 / 7%); }
+html body :is(.game-link-controls input,.player-comparison-controls select,#game-select,.games-filter-search) { border-color: rgb(201 235 204 / 30%); border-radius: 11px; color: #e8f4e8; background: rgb(5 24 17 / 42%); }
+html body .score-card, html body .black-score-card { border-color: rgb(201 235 204 / 20%); border-radius: 12px; background: rgb(217 255 221 / 8%); }
+html body .score-card strong, html body .explanation-text { color: #edf7e9; }
+html body footer { color: #b4cabb; }
