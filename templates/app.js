@@ -1,5 +1,5 @@
 import { Chess } from "chess.js";
-import { analyzeMoveTactics } from "./move-coach.js";
+import { analyzeMoveTactics, compareWithGrandmaster, formatPvLine } from "./move-coach.js";
 
 const PIECES = {
   K: "♔",
@@ -82,6 +82,8 @@ const state = {
   engine: null,
   bestMove: null,
   showBestMove: false,
+  showCompare: false,
+  compareContext: null,
   selectedSquare: null,
   pendingPromotion: null,
   pointerSource: null,
@@ -101,6 +103,7 @@ const state = {
 
 const elements = {
   board: document.querySelector("#board"),
+  boardArrows: document.querySelector("#board-arrows"),
   flipButton: document.querySelector("#flip-button"),
   blackPlayer: document.querySelector("#black-player"),
   whitePlayer: document.querySelector("#white-player"),
@@ -135,6 +138,8 @@ const elements = {
   evaluationMarker: document.querySelector("#evaluation-marker"),
   analysisStatus: document.querySelector("#analysis-status"),
   bestMoveButton: document.querySelector("#best-move-button"),
+  compareMoveButton: document.querySelector("#compare-move-button"),
+  compareGmSelect: document.querySelector("#compare-gm-select"),
   bestMoveText: document.querySelector("#best-move-text"),
   qualityBadge: document.querySelector("#quality-badge"),
   qualityMarker: document.querySelector("#quality-marker"),
@@ -523,10 +528,13 @@ function setQuality(name, loss, lossDescription) {
   }
 
   const classes = {
+    Best: "best",
+    Excellent: "excellent",
     "Best / excellent": "excellent",
     Good: "good",
     Inaccuracy: "inaccuracy",
     Mistake: "mistake",
+    Miss: "miss",
     Blunder: "blunder",
   };
   elements.qualityBadge.textContent = name;
@@ -545,9 +553,15 @@ function resetAnalysis(message) {
   state.bestMove = null;
   state.positionExplanation = null;
   state.showBestMove = false;
+  state.showCompare = false;
+  state.showCompare = false;
+  state.compareContext = null;
   elements.bestMoveButton.disabled = true;
   elements.bestMoveButton.textContent = "Show best move";
+  elements.compareMoveButton.disabled = true;
+  elements.compareMoveButton.textContent = "Compare";
   elements.bestMoveText.textContent = message;
+  clearBoardArrows();
 }
 
 function formatScore(score, isWhite, gameOver) {
@@ -575,7 +589,6 @@ function moveQuality(loss) {
 }
 
 function moveExplanation(move, loss, playedBestMove, scoreContext) {
-  const quality = moveQuality(loss);
   const moveName = move.san;
   const tactics = analyzeMoveTactics({
     positionFen: scoreContext.positionFen,
@@ -583,19 +596,21 @@ function moveExplanation(move, loss, playedBestMove, scoreContext) {
     alternativeUci: scoreContext.bestMoveUci,
     replyUci: scoreContext.replyBestMoveUci,
     replyPv: scoreContext.replyPv,
+    bestPv: scoreContext.bestScore?.pv || [],
+    loss,
+    playedBestMove,
     forcedMate: scoreContext.forcedMate,
     mateIn: scoreContext.mateIn,
     bestLineMateIn: scoreContext.bestLineMateIn,
   });
 
   return {
-    title: playedBestMove
-      ? `${moveName}: engine's top choice`
-      : `${moveName}: ${quality.toLowerCase()}`,
+    title: `${moveName} — ${tactics.classification.label}`,
     text: tactics.insight,
     emphasis: tactics.emphasis,
     detail: tactics.tip,
     tip: tactics.tip,
+    classification: tactics.classification,
   };
 }
 
@@ -643,7 +658,7 @@ function renderMoveReview(game, ply) {
 
   side.querySelector(".move-why-button")?.remove();
   side.querySelector(".move-why-details")?.remove();
-  for (const qualityClass of ["good", "inaccuracy", "mistake", "blunder"]) {
+  for (const qualityClass of ["best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"]) {
     moveButton.classList.remove(`move-${qualityClass}`);
   }
 
@@ -783,8 +798,12 @@ async function analyzePosition(game, ply) {
         }
       : null;
     state.showBestMove = false;
+  state.showCompare = false;
+    state.showCompare = false;
     elements.bestMoveButton.disabled = !state.bestMove;
     elements.bestMoveButton.textContent = "Show best move";
+    elements.compareMoveButton.disabled = !state.bestMove;
+    elements.compareMoveButton.textContent = "Compare";
     if (state.bestMove) {
       const bestMove = bestPosition.move({
         from: state.bestMove.from,
@@ -794,6 +813,8 @@ async function analyzePosition(game, ply) {
       state.bestMove.san = bestMove.san;
       const bestLineScore = moveLoss?.bestScore || evaluation;
       const bestLine = bestLineScore.pv || [];
+      state.bestMove.pv = bestLine;
+      state.bestMove.lineInfo = formatPvLine(previewFen, bestLine.length ? bestLine : [state.bestMove.uci], 5);
       const bestLineTurnSign = state.bestMove.color === "w" ? 1 : -1;
       const bestLineMateIn = bestLineScore.mate !== null &&
         bestLineScore.mate * bestLineTurnSign > 0
@@ -806,6 +827,7 @@ async function analyzePosition(game, ply) {
         positionFen: previewFen,
         moveUci: state.bestMove.uci,
         bestMoveUci: state.bestMove.uci,
+        bestScore: bestLineScore,
         replyBestMoveUci: bestLine[1],
         replyPv: bestLine.slice(1),
         bestLineMateIn,
@@ -817,6 +839,16 @@ async function analyzePosition(game, ply) {
     } else {
       elements.bestMoveText.textContent = "No legal moves in this position.";
     }
+    state.compareContext = state.bestMove
+      ? {
+          positionFen: previewFen,
+          playedMove: moveLoss?.playedMove || null,
+          bestMoveUci: state.bestMove.uci,
+          bestPv: state.bestMove.pv || [],
+          loss: 0,
+          forcedMate: false,
+        }
+      : null;
     renderBoard(game, ply);
     elements.analysisStatus.textContent = position.isGameOver()
       ? "Game over"
@@ -842,6 +874,10 @@ async function analyzePosition(game, ply) {
       const loss = forcedMate
         ? 2
         : Math.max(0, (bestMoveScore - playedScore) / 100);
+      if (state.compareContext) {
+        state.compareContext.loss = loss;
+        state.compareContext.forcedMate = forcedMate;
+      }
       const explanation = moveExplanation(
         moveLoss.playedMove,
         loss,
@@ -859,15 +895,16 @@ async function analyzePosition(game, ply) {
         },
       );
       state.positionExplanation = explanation;
-      const quality = moveQuality(loss);
+      const quality = explanation.classification?.label || moveQuality(loss);
+      const qualityClass = explanation.classification?.badgeClass || quality.toLowerCase();
       setQuality(quality, loss, forcedMate ? "Allows a forced mate" : undefined);
       showMoveCoach(explanation);
       const review = {
         loss,
+        eval: evaluation.cp,
+        mate: evaluation.mate,
         quality,
-        qualityClass: quality === "Inaccuracy"
-          ? "inaccuracy"
-          : quality.toLowerCase(),
+        qualityClass,
         explanation,
       };
       state.moveReviews.set(moveReviewKey(game, ply), review);
@@ -891,23 +928,98 @@ function resetQualityOnError() {
   elements.moveLoss.textContent = "Stockfish could not evaluate this position.";
 }
 
+function clearBoardArrows() {
+  elements.boardArrows?.replaceChildren();
+}
+
+function squareCenter(squareName) {
+  const file = "abcdefgh".indexOf(squareName[0]);
+  const rank = Number(squareName[1]) - 1;
+  const col = state.boardFlipped ? 7 - file : file;
+  const row = state.boardFlipped ? rank : 7 - rank;
+  return { x: col * 100 + 50, y: row * 100 + 50 };
+}
+
+function renderBoardArrows(arrows) {
+  if (!elements.boardArrows) return;
+  elements.boardArrows.replaceChildren();
+  if (!arrows?.length) return;
+
+  const svgNs = "http://www.w3.org/2000/svg";
+  const defs = document.createElementNS(svgNs, "defs");
+
+  arrows.forEach((arrow, index) => {
+    const markerId = `arrow-head-${index}`;
+    const marker = document.createElementNS(svgNs, "marker");
+    marker.setAttribute("id", markerId);
+    marker.setAttribute("markerWidth", "4");
+    marker.setAttribute("markerHeight", "4");
+    marker.setAttribute("refX", "2.6");
+    marker.setAttribute("refY", "2");
+    marker.setAttribute("orient", "auto");
+
+    const head = document.createElementNS(svgNs, "polygon");
+    head.setAttribute("points", "0 0.3, 3.6 2, 0 3.7");
+    head.setAttribute("fill", arrow.color);
+    marker.append(head);
+    defs.append(marker);
+  });
+
+  elements.boardArrows.append(defs);
+
+  arrows.forEach((arrow, index) => {
+    if (!arrow.from || !arrow.to || arrow.from === arrow.to) return;
+    const start = squareCenter(arrow.from);
+    const end = squareCenter(arrow.to);
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+
+    // Trim start slightly and end before arrowhead so it sits cleanly on the target square
+    const x1 = start.x + ux * 16;
+    const y1 = start.y + uy * 16;
+    const x2 = end.x - ux * 20;
+    const y2 = end.y - uy * 20;
+
+    const line = document.createElementNS(svgNs, "line");
+    line.setAttribute("x1", String(x1));
+    line.setAttribute("y1", String(y1));
+    line.setAttribute("x2", String(x2));
+    line.setAttribute("y2", String(y2));
+    line.setAttribute("stroke", arrow.color);
+    line.setAttribute("stroke-width", String(arrow.width || 14));
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-opacity", String(arrow.opacity ?? 0.85));
+    line.setAttribute("marker-end", `url(#arrow-head-${index})`);
+    elements.boardArrows.append(line);
+  });
+}
+
 function renderBoard(game, ply) {
+  const compareMode = state.showCompare && state.compareContext;
+  const bestMode = state.showBestMove && state.bestMove;
   const position = new Chess(
-    state.showBestMove && state.bestMove
-      ? state.bestMove.positionFen
-      : displayedFen(game, ply),
+    compareMode
+      ? state.compareContext.positionFen
+      : bestMode
+        ? state.bestMove.positionFen
+        : displayedFen(game, ply),
   );
   const variationMoves = state.exploration?.moves;
   let lastMove = variationMoves?.length
     ? variationMoves.at(-1).move.uci
     : ply ? game.moves[ply - 1].uci : null;
-  if (state.showBestMove && state.bestMove) {
+  if (bestMode) {
     const previewMove = position.move({
       from: state.bestMove.from,
       to: state.bestMove.to,
       promotion: state.bestMove.promotion,
     });
     if (previewMove) lastMove = `${previewMove.from}${previewMove.to}`;
+  } else if (compareMode) {
+    lastMove = null;
   }
   const [placement] = position.fen().split(" ");
   const turn = position.turn();
@@ -945,7 +1057,7 @@ function renderBoard(game, ply) {
     const kingSquare = kingPiece?.parentElement;
     kingSquare?.classList.add("in-check");
   }
-  if (state.showBestMove && state.bestMove) {
+  if (bestMode) {
     for (const square of elements.board.querySelectorAll(".square")) {
       if (square.dataset.square === state.bestMove.from) {
         square.classList.add("best-move-from");
@@ -953,8 +1065,43 @@ function renderBoard(game, ply) {
         square.classList.add("best-move-to");
       }
     }
+    const lineMoves = state.bestMove.lineInfo?.moves || [];
+    const arrows = [
+      { from: state.bestMove.from, to: state.bestMove.to, color: "#34d399", width: 15, opacity: 0.9 },
+    ];
+    if (lineMoves[1]) {
+      arrows.push({ from: lineMoves[1].from, to: lineMoves[1].to, color: "#38bdf8", width: 11, opacity: 0.72 });
+    }
+    if (lineMoves[2]) {
+      arrows.push({ from: lineMoves[2].from, to: lineMoves[2].to, color: "#a78bfa", width: 9, opacity: 0.55 });
+    }
+    renderBoardArrows(arrows);
     return;
   }
+
+  if (compareMode) {
+    const arrows = [];
+    const played = state.compareContext.playedMove;
+    const gmMove = state.compareContext.bestMoveUci;
+    const gmFrom = gmMove?.slice(0, 2);
+    const gmTo = gmMove?.slice(2, 4);
+
+    if (played && (!gmMove || played.uci !== gmMove)) {
+      const playedColor = state.compareContext.loss >= 0.5 ? "#fb7185" : "#fbbf24";
+      arrows.push({ from: played.from, to: played.to, color: playedColor, width: 13, opacity: 0.85 });
+    }
+    if (gmFrom && gmTo) {
+      arrows.push({ from: gmFrom, to: gmTo, color: "#34d399", width: 15, opacity: 0.92 });
+    }
+    const lineMoves = state.bestMove?.lineInfo?.moves || [];
+    if (lineMoves[1]) {
+      arrows.push({ from: lineMoves[1].from, to: lineMoves[1].to, color: "#a78bfa", width: 10, opacity: 0.65 });
+    }
+    renderBoardArrows(arrows);
+    return;
+  }
+
+  clearBoardArrows();
 
   if (state.selectedSquare) {
     elements.board
@@ -1032,7 +1179,7 @@ function appendSquare(visualRow, visualCol, pieceChar, lastMove) {
     pieceChar ? `${squareName} ${PIECES[pieceChar]}` : squareName,
   );
   square.setAttribute("aria-pressed", String(state.selectedSquare === squareName));
-  square.disabled = state.showBestMove;
+  square.disabled = state.showBestMove || state.showCompare;
   if (
     lastMove &&
     (lastMove.slice(0, 2) === squareName || lastMove.slice(2, 4) === squareName)
@@ -1102,6 +1249,7 @@ function commitMove(from, to, promotion) {
   state.exploration.fen = move.after;
   state.selectedSquare = null;
   state.showBestMove = false;
+  state.showCompare = false;
   showMessage(`${move.san} added to a temporary analysis line. The PGN is unchanged.`);
   renderPosition();
 }
@@ -1136,7 +1284,30 @@ function renderMoveList(game) {
         );
         if (state.ply === moveIndex + 1) button.classList.add("selected");
         button.addEventListener("click", () => showPosition(moveIndex + 1));
+
         side.append(button);
+        const review = state.moveReviews.get(moveReviewKey(game, moveIndex + 1));
+        if (review) {
+          let evalText = "—";
+          if (review.mate !== null && review.mate !== undefined) {
+            evalText = `${review.mate >= 0 ? "+" : "-"}M${Math.abs(review.mate)}`;
+          } else if (Number.isFinite(review.eval)) {
+            const val = review.eval / 100;
+            evalText = `${val >= 0 ? "+" : ""}${val.toFixed(1)}`;
+          }
+          const evalSpan = document.createElement("span");
+          evalSpan.className = "move-eval";
+          evalSpan.textContent = evalText;
+          evalSpan.title = `Evaluation after ${move.san}`;
+
+          const qualitySpan = document.createElement("span");
+          qualitySpan.className = `move-quality ${review.qualityClass}`;
+          qualitySpan.textContent = review.quality.charAt(0);
+          qualitySpan.title = `${review.quality} (${review.loss.toFixed(2)} pawn loss)`;
+          side.append(qualitySpan);
+          side.append(evalSpan);
+        }
+
         row.append(side);
       } else {
         button.classList.add("empty");
@@ -1172,6 +1343,7 @@ function renderPosition() {
   state.ply = Math.max(0, Math.min(state.ply, game.moves.length));
   state.selectedSquare = null;
   state.showBestMove = false;
+  state.showCompare = false;
   elements.whitePlayer.textContent = game.white;
   elements.blackPlayer.textContent = game.black;
   elements.whitePlayer.title = game.white;
@@ -1803,13 +1975,33 @@ document.querySelector("#previous-button").addEventListener("click", () => showP
 document.querySelector("#next-button").addEventListener("click", () => showPosition(state.ply + 1));
 document.querySelector("#end-button").addEventListener("click", () => showPosition(currentGame().moves.length));
 document.querySelector("#flip-button").addEventListener("click", flipBoard);
+function applyCompareView() {
+  if (!state.compareContext) return;
+  const gmKey = elements.compareGmSelect?.value || "magnus";
+  const comparison = compareWithGrandmaster({
+    ...state.compareContext,
+    gmKey,
+  });
+  elements.compareMoveButton.textContent = "Exit compare";
+  elements.bestMoveText.textContent = comparison.lineText
+    ? `${comparison.gmShortName}'s line: ${comparison.lineText}`
+    : `Comparing with ${comparison.gmName}: ${comparison.gmSan}`;
+  showMoveCoach(comparison);
+  renderBoard(currentGame(), state.ply);
+}
+
 elements.bestMoveButton.addEventListener("click", () => {
+  state.showCompare = false;
+  elements.compareMoveButton.textContent = "Compare";
   state.showBestMove = !state.showBestMove;
   elements.bestMoveButton.textContent = state.showBestMove
     ? "Return to position"
     : "Show best move";
+  const bestLineText = state.bestMove.lineInfo?.text
+    ? ` • Line: ${state.bestMove.lineInfo.text}`
+    : "";
   elements.bestMoveText.textContent = state.showBestMove
-    ? `Previewing ${state.bestMove.color === "w" ? "White's" : "Black's"} best move: ${state.bestMove.san}.`
+    ? `Previewing ${state.bestMove.color === "w" ? "White's" : "Black's"} best move: ${state.bestMove.san}${bestLineText}`
     : `${state.bestMove.positionFen !== displayedFen()
       ? `Best move for ${state.bestMove.color === "w" ? "White" : "Black"}`
       : "Stockfish recommends"} ${state.bestMove.san} (${state.bestMove.from} → ${state.bestMove.to})`;
@@ -1819,6 +2011,30 @@ elements.bestMoveButton.addEventListener("click", () => {
       : state.positionExplanation || state.bestMove.explanation,
   );
   renderBoard(currentGame(), state.ply);
+});
+
+elements.compareMoveButton.addEventListener("click", () => {
+  if (!state.compareContext) return;
+  state.showBestMove = false;
+  state.showCompare = false;
+  elements.bestMoveButton.textContent = "Show best move";
+  state.showCompare = !state.showCompare;
+  if (state.showCompare) {
+    applyCompareView();
+  } else {
+    elements.compareMoveButton.textContent = "Compare";
+    elements.bestMoveText.textContent = state.bestMove
+      ? `Best move: ${state.bestMove.san} (${state.bestMove.from} → ${state.bestMove.to})`
+      : "Analyzing position…";
+    showMoveCoach(state.positionExplanation || state.bestMove?.explanation);
+    renderBoard(currentGame(), state.ply);
+  }
+});
+
+elements.compareGmSelect?.addEventListener("change", () => {
+  if (state.showCompare) {
+    applyCompareView();
+  }
 });
 elements.toggleMovesButton.addEventListener("click", () => {
   const expanded = elements.toggleMovesButton.getAttribute("aria-expanded") === "true";
@@ -1832,24 +2048,31 @@ elements.board.addEventListener("click", (event) => {
     return;
   }
   const square = event.target.closest(".square");
-  if (!square || state.showBestMove) return;
+  if (!square || state.showBestMove || state.showCompare) return;
 
   const squareName = square.dataset.square;
   const position = new Chess(displayedFen());
-  if (state.selectedSquare && attemptMove(state.selectedSquare, squareName)) return;
+  if (state.selectedSquare && attemptMove(state.selectedSquare, squareName)) {
+    state.selectedSquare = null;
+    renderBoard(currentGame(), state.ply);
+    return;
+  }
 
   const piece = position.get(squareName);
   if (piece && piece.color === position.turn()) {
     state.selectedSquare = squareName;
+  } else if (state.selectedSquare === squareName) {
+    state.selectedSquare = null;
   } else {
     state.selectedSquare = null;
   }
+
   renderBoard(currentGame(), state.ply);
 });
 elements.board.addEventListener("pointerdown", (event) => {
   const piece = event.target.closest(".piece");
   const square = piece?.closest(".square");
-  if (!square || state.showBestMove) return;
+  if (!square || state.showBestMove || state.showCompare) return;
   const chess = new Chess(displayedFen());
   const selectedPiece = chess.get(square.dataset.square);
   if (!selectedPiece || selectedPiece.color !== chess.turn()) return;

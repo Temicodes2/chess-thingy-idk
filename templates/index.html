@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111713">
+    <meta name="theme-color" content="#0d111a">
     <title>Chess Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/responsive.css">
     <script type="module" src="./app.js" defer></script>
@@ -35,69 +38,73 @@
           <input id="pgn-input" type="file" accept=".pgn">
         </section>
 
-        <section id="dropzone" class="dropzone" aria-label="PGN file drop area">
-          <span class="drop-icon" aria-hidden="true">↥</span>
-          <span><strong>Drop a PGN anywhere on this page</strong>, or <label for="pgn-input">browse files</label></span>
-          <span class="drop-hint">Your game stays on this device</span>
+        <section class="import-hub" aria-label="Import game">
+          <section id="dropzone" class="dropzone" aria-label="PGN file drop area">
+            <span class="drop-icon" aria-hidden="true">↥</span>
+            <div class="drop-copy">
+              <span><strong>Drop a PGN anywhere</strong>, or <label for="pgn-input">browse files</label></span>
+              <span class="drop-hint">Your game stays on this device</span>
+            </div>
+          </section>
+
+          <form id="game-link-form" class="game-link-form">
+            <label for="game-link-input">Analyze a game link</label>
+            <div class="game-link-controls">
+              <input
+                id="game-link-input"
+                type="url"
+                inputmode="url"
+                placeholder="Paste a Lichess URL or PGN link"
+                autocomplete="url"
+                required
+              >
+              <button id="game-link-button" class="best-move-button accent-cyan" type="submit">
+                Load game
+              </button>
+            </div>
+            <p class="game-link-hint">Lichess links &amp; direct PGN URLs supported.</p>
+          </form>
+
+          <form id="fen-form" class="game-link-form fen-form" hidden style="display: none">
+            <label for="fen-input">Analyze a FEN position</label>
+            <div class="game-link-controls">
+              <input
+                id="fen-input"
+                type="text"
+                placeholder="Paste a FEN position"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+              <button id="fen-button" class="best-move-button" type="submit">
+                Analyze position
+              </button>
+            </div>
+            <p class="game-link-hint">FEN loads the current board position and side to move; it does not include earlier moves.</p>
+          </form>
+
+          <form id="chesscom-form" class="game-link-form chesscom-form">
+            <label for="chesscom-username">Chess.com Username</label>
+            <div class="game-link-controls">
+              <input
+                id="chesscom-username"
+                type="text"
+                placeholder="e.g. magnuscarlsen"
+                autocomplete="username"
+                required
+              >
+              <button id="fetch-chesscom-games" class="best-move-button accent-emerald" type="submit">
+                Fetch Games
+              </button>
+              <button id="open-games-menu-btn" class="best-move-button accent-violet" type="button" style="display: none;">
+                Browse Games
+              </button>
+            </div>
+            <p id="chesscom-status" class="game-link-hint">
+              Fetch your Chess.com games to analyze. No PGN file needed!
+            </p>
+          </form>
         </section>
-
-        <form id="game-link-form" class="game-link-form">
-          <label for="game-link-input">Analyze a game link</label>
-          <div class="game-link-controls">
-            <input
-              id="game-link-input"
-              type="url"
-              inputmode="url"
-              placeholder="Paste a Lichess game URL or direct PGN link"
-              autocomplete="url"
-              required
-            >
-            <button id="game-link-button" class="best-move-button" type="submit">
-              Load game
-            </button>
-          </div>
-          <p class="game-link-hint">Lichess links and direct PGN URLs work. For Chess.com games, download the PGN and open the file.</p>
-        </form>
-
-        <form id="fen-form" class="game-link-form fen-form" hidden style="display: none">
-          <label for="fen-input">Analyze a FEN position</label>
-          <div class="game-link-controls">
-            <input
-              id="fen-input"
-              type="text"
-              placeholder="Paste a FEN position"
-              autocomplete="off"
-              spellcheck="false"
-              required
-            >
-            <button id="fen-button" class="best-move-button" type="submit">
-              Analyze position
-            </button>
-          </div>
-          <p class="game-link-hint">FEN loads the current board position and side to move; it does not include earlier moves.</p>
-        </form>
-
-        <form id="chesscom-form" class="game-link-form chesscom-form">
-          <label for="chesscom-username">Chess.com Username</label>
-          <div class="game-link-controls">
-            <input
-              id="chesscom-username"
-              type="text"
-              placeholder="e.g. magnuscarlsen"
-              autocomplete="username"
-              required
-            >
-            <button id="fetch-chesscom-games" class="best-move-button" type="submit">
-              Fetch Games
-            </button>
-            <button id="open-games-menu-btn" class="best-move-button" type="button" style="display: none;">
-              Browse Games
-            </button>
-          </div>
-          <p id="chesscom-status" class="game-link-hint">
-            Fetch your Chess.com games to analyze. No PGN file needed!
-          </p>
-        </form>
 
         <section class="workspace">
           <aside class="moves-column">
@@ -134,7 +141,10 @@
             </div>
 
             <div class="board-wrap">
-              <div id="board" class="board" role="group" aria-label="Chess board"></div>
+              <div class="board-stage">
+                <div id="board" class="board" role="group" aria-label="Chess board"></div>
+                <svg id="board-arrows" class="board-arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+              </div>
               <div class="board-files" aria-hidden="true">
                 <span>a</span><span>b</span><span>c</span><span>d</span>
                 <span>e</span><span>f</span><span>g</span><span>h</span>
@@ -184,6 +194,15 @@
                 <button id="best-move-button" class="best-move-button" type="button" disabled>
                   Show best move
                 </button>
+                <div class="compare-group">
+                  <button id="compare-move-button" class="best-move-button accent-violet" type="button" disabled>
+                    Compare
+                  </button>
+                  <select id="compare-gm-select" class="compare-gm-select" aria-label="Choose Grandmaster style">
+                    <option value="magnus">vs Magnus</option>
+                    <option value="hikaru">vs Hikaru</option>
+                  </select>
+                </div>
                 <span id="best-move-text" class="best-move-text">Analyzing position…</span>
               </div>
             </section>
