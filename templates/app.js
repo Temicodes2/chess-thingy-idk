@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { analyzeMoveTactics, compareWithGrandmaster, formatPvLine } from "./move-coach.js";
+import { createOpeningsTrainer } from "./openings.js";
 
 const PIECES = {
   K: "♔",
@@ -2467,3 +2468,42 @@ initialize();
 
 
 
+
+function initTabsAndOpenings() {
+  const tabReview = document.querySelector("#tab-review");
+  const tabOpenings = document.querySelector("#tab-openings");
+  const reviewView = document.querySelector("#review-view");
+  const openingsView = document.querySelector("#openings-view");
+  if (!tabReview || !tabOpenings || !reviewView || !openingsView) return;
+
+  function setActiveTab(tab) {
+    const isOpenings = tab === "openings";
+    tabReview.classList.toggle("active", !isOpenings);
+    tabOpenings.classList.toggle("active", isOpenings);
+    reviewView.hidden = isOpenings;
+    openingsView.hidden = !isOpenings;
+  }
+
+  tabReview.addEventListener("click", () => setActiveTab("review"));
+  tabOpenings.addEventListener("click", () => setActiveTab("openings"));
+
+  createOpeningsTrainer({
+    list: document.querySelector("#openings-list"),
+    board: document.querySelector("#openings-board"),
+    boardArrows: document.querySelector("#openings-board-arrows"),
+    title: document.querySelector("#openings-title"),
+    subtitle: document.querySelector("#openings-subtitle"),
+    feedback: document.querySelector("#openings-feedback"),
+    progress: document.querySelector("#openings-progress"),
+    lineMoves: document.querySelector("#openings-line-moves"),
+    guidedBtn: document.querySelector("#openings-guided-btn"),
+    quizBtn: document.querySelector("#openings-quiz-btn"),
+    prevBtn: document.querySelector("#openings-prev-btn"),
+    stepBtn: document.querySelector("#openings-step-btn"),
+    resetBtn: document.querySelector("#openings-reset-btn"),
+    flipBtn: document.querySelector("#openings-flip-btn"),
+    hintBtn: document.querySelector("#openings-hint-btn"),
+  });
+}
+
+initTabsAndOpenings();
