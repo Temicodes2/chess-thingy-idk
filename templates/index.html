@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111713">
+    <meta name="theme-color" content="#0d111a">
     <title>Chess Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/responsive.css">
     <link rel="stylesheet" href="/chesscom-coach.css">
@@ -20,6 +23,7 @@
         <div class="topbar-meta"><span class="engine-indicator"><span class="status-dot"></span>Stockfish ready</span><span class="local-badge">LOCAL ANALYSIS</span></div>
       </header>
       <main>
+<<<<<<< HEAD
         <section class="page-heading"><div><p class="eyebrow">YOUR GAME, UNDER THE MICROSCOPE</p><h1>Game review</h1><p class="page-subtitle">Step through a game and see what the engine thinks.</p></div><label class="open-button" for="pgn-input"><span aria-hidden="true">＋</span> Open PGN</label><input id="pgn-input" type="file" accept=".pgn"></section>
         <section id="dropzone" class="dropzone" aria-label="PGN file drop area"><span class="drop-icon" aria-hidden="true">↥</span><span><strong>Drop a PGN anywhere on this page</strong>, or <label for="pgn-input">browse files</label></span><span class="drop-hint">Your game stays on this device</span></section>
         <form id="game-link-form" class="game-link-form"><label for="game-link-input">Analyze a game link</label><div class="game-link-controls"><input id="game-link-input" type="url" inputmode="url" placeholder="Paste a Lichess game URL or direct PGN link" autocomplete="url" required><button id="game-link-button" class="best-move-button" type="submit">Load game</button></div><p class="game-link-hint">Lichess links and direct PGN URLs work. For Chess.com games, download the PGN and open the file.</p></form>
@@ -31,6 +35,187 @@
           <aside class="analysis-column">
             <section class="panel evaluation-panel"><div class="panel-heading"><div><p class="eyebrow">POSITION</p><h2>Engine evaluation</h2></div><span class="engine-badge"><span class="status-dot"></span>Stockfish</span></div><div class="score-row"><div class="score-card white-score-card"><span class="score-side"><span class="score-piece">♔</span> WHITE</span><strong id="white-score">—</strong></div><div class="score-card black-score-card"><span class="score-side"><span class="score-piece">♚</span> BLACK</span><strong id="black-score">—</strong></div></div><div class="evaluation-bar-shell"><div id="evaluation-bar" class="evaluation-bar"><span class="bar-center"></span><span id="evaluation-marker" class="evaluation-marker"></span></div></div><p id="analysis-status" class="analysis-status" aria-live="polite">Waiting for position…</p><div class="best-move-row"><button id="best-move-button" class="best-move-button" type="button" disabled>Show best move</button><span id="best-move-text" class="best-move-text">Analyzing…</span></div>
               <div class="player-comparison"><label for="player-choice">Compare this move with</label><div class="player-comparison-controls"><select id="player-choice" aria-label="Choose a player or engine"><option value="stockfish">Stockfish</option><option value="magnus">Magnus Carlsen</option><option value="bobby">Bobby Fischer</option><option value="hikaru">Hikaru Nakamura</option></select><button id="compare-move-button" class="best-move-button" type="button" disabled>Compare move</button></div><p id="comparison-result" class="comparison-result" aria-live="polite">Select a move from the scorecard to compare it.</p></div>
+=======
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR GAME, UNDER THE MICROSCOPE</p>
+            <h1>Game review</h1>
+            <p class="page-subtitle">Step through a game and see what the engine thinks.</p>
+          </div>
+          <label class="open-button" for="pgn-input">
+            <span aria-hidden="true">＋</span> Open PGN
+          </label>
+          <input id="pgn-input" type="file" accept=".pgn">
+        </section>
+
+        <section class="import-hub" aria-label="Import game">
+          <section id="dropzone" class="dropzone" aria-label="PGN file drop area">
+            <span class="drop-icon" aria-hidden="true">↥</span>
+            <div class="drop-copy">
+              <span><strong>Drop a PGN anywhere</strong>, or <label for="pgn-input">browse files</label></span>
+              <span class="drop-hint">Your game stays on this device</span>
+            </div>
+          </section>
+
+          <form id="game-link-form" class="game-link-form">
+            <label for="game-link-input">Analyze a game link</label>
+            <div class="game-link-controls">
+              <input
+                id="game-link-input"
+                type="url"
+                inputmode="url"
+                placeholder="Paste a Lichess URL or PGN link"
+                autocomplete="url"
+                required
+              >
+              <button id="game-link-button" class="best-move-button accent-cyan" type="submit">
+                Load game
+              </button>
+            </div>
+            <p class="game-link-hint">Lichess links &amp; direct PGN URLs supported.</p>
+          </form>
+
+          <form id="fen-form" class="game-link-form fen-form" hidden style="display: none">
+            <label for="fen-input">Analyze a FEN position</label>
+            <div class="game-link-controls">
+              <input
+                id="fen-input"
+                type="text"
+                placeholder="Paste a FEN position"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+              <button id="fen-button" class="best-move-button" type="submit">
+                Analyze position
+              </button>
+            </div>
+            <p class="game-link-hint">FEN loads the current board position and side to move; it does not include earlier moves.</p>
+          </form>
+
+          <form id="chesscom-form" class="game-link-form chesscom-form">
+            <label for="chesscom-username">Chess.com Username</label>
+            <div class="game-link-controls">
+              <input
+                id="chesscom-username"
+                type="text"
+                placeholder="e.g. magnuscarlsen"
+                autocomplete="username"
+                required
+              >
+              <button id="fetch-chesscom-games" class="best-move-button accent-emerald" type="submit">
+                Fetch Games
+              </button>
+              <button id="open-games-menu-btn" class="best-move-button accent-violet" type="button" style="display: none;">
+                Browse Games
+              </button>
+            </div>
+            <p id="chesscom-status" class="game-link-hint">
+              Fetch your Chess.com games to analyze. No PGN file needed!
+            </p>
+          </form>
+        </section>
+
+        <section class="workspace">
+          <aside class="moves-column">
+            <section class="panel moves-panel">
+              <div class="panel-heading moves-heading">
+                <div>
+                  <p class="eyebrow">SCORECARD</p>
+                  <h2>Moves <span id="move-count" class="move-count">0 plies</span></h2>
+                </div>
+                <button
+                  id="toggle-moves-button"
+                  class="toggle-moves-button"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="move-content"
+                >Hide moves</button>
+              </div>
+              <div id="move-content" class="moves-content">
+                <div id="move-list" class="move-list" aria-label="Game moves"></div>
+              </div>
+            </section>
+          </aside>
+
+          <div class="board-column">
+            <div class="game-strip">
+              <div class="players">
+                <span class="player-piece white-piece" aria-hidden="true">♔</span>
+                <span id="white-player" class="player-name">Loading games…</span>
+                <span class="versus">vs</span>
+                <span class="player-piece black-piece" aria-hidden="true">♚</span>
+                <span id="black-player" class="player-name">—</span>
+              </div>
+              <select id="game-select" aria-label="Choose a game"></select>
+            </div>
+
+            <div class="board-wrap">
+              <div class="board-stage">
+                <div id="board" class="board" role="group" aria-label="Chess board"></div>
+                <svg id="board-arrows" class="board-arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+              </div>
+              <div class="board-files" aria-hidden="true">
+                <span>a</span><span>b</span><span>c</span><span>d</span>
+                <span>e</span><span>f</span><span>g</span><span>h</span>
+              </div>
+            </div>
+            <p class="board-instructions">Click a piece, then a highlighted square, or drag it to move.</p>
+
+            <div class="board-controls" aria-label="Move navigation">
+              <button id="start-button" class="icon-button" title="Go to start" aria-label="Go to start">|◀</button>
+              <button id="previous-button" class="icon-button" title="Previous move" aria-label="Previous move">←</button>
+              <span id="move-indicator" class="move-indicator">Starting position</span>
+              <button id="next-button" class="icon-button primary-control" title="Next move" aria-label="Next move">→</button>
+              <button id="end-button" class="icon-button" title="Go to end" aria-label="Go to end">▶|</button>
+              <button id="flip-button" class="icon-button" title="Flip board" aria-label="Flip board" aria-pressed="false">⇄</button>
+            </div>
+
+          </div>
+
+          <aside class="analysis-column">
+            <section class="panel evaluation-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">POSITION</p>
+                  <h2>Engine evaluation</h2>
+                </div>
+                <span class="engine-badge"><span class="status-dot"></span>Stockfish</span>
+              </div>
+              <div class="score-row">
+                <div class="score-card white-score-card">
+                  <span class="score-side"><span class="score-piece">♔</span> WHITE</span>
+                  <strong id="white-score">—</strong>
+                </div>
+                <div class="score-card black-score-card">
+                  <span class="score-side"><span class="score-piece">♚</span> BLACK</span>
+                  <strong id="black-score">—</strong>
+                </div>
+              </div>
+              <div class="evaluation-bar-shell">
+                <div id="evaluation-bar" class="evaluation-bar">
+                  <span class="bar-center"></span>
+                  <span id="evaluation-marker" class="evaluation-marker"></span>
+                </div>
+                <div class="bar-captions"><span>Black advantage</span><span>White advantage</span></div>
+              </div>
+              <p id="analysis-status" class="analysis-status" aria-live="polite">Waiting for position…</p>
+              <div class="best-move-row">
+                <button id="best-move-button" class="best-move-button" type="button" disabled>
+                  Show best move
+                </button>
+                <div class="compare-group">
+                  <button id="compare-move-button" class="best-move-button accent-violet" type="button" disabled>
+                    Compare
+                  </button>
+                  <select id="compare-gm-select" class="compare-gm-select" aria-label="Choose Grandmaster style">
+                    <option value="magnus">vs Magnus</option>
+                    <option value="hikaru">vs Hikaru</option>
+                  </select>
+                </div>
+                <span id="best-move-text" class="best-move-text">Analyzing position…</span>
+              </div>
+>>>>>>> flipboard
             </section>
             <section class="panel quality-panel"><div class="panel-heading"><div><p class="eyebrow">LAST MOVE</p><h2>Move quality</h2></div><span id="quality-badge" class="quality-badge neutral">—</span></div><div class="quality-track"><div class="quality-gradient"></div><span id="quality-marker" class="quality-marker"></span></div><div class="bar-captions"><span>Best</span><span>2+ pawns lost</span></div><p id="move-loss" class="move-loss">Play or select a move to review it.</p></section>
             <section class="panel explanation-panel" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">LOCAL MOVE COACH</p><h2 id="explanation-title">Move explanation</h2></div><span class="engine-badge"><span class="status-dot"></span>Coach</span></div><p id="explanation-text" class="explanation-text">Select a move to see why Stockfish considers it strong or weak.</p><p id="explanation-detail" class="explanation-detail">The coach scans for forks, hanging pieces, exchanges, and the engine's best reply. No move data leaves your browser.</p></section>
