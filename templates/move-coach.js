@@ -472,8 +472,15 @@ function analyzeAlternative(positionFen, alternativeUci, bestPv, moverColor) {
   };
 }
 
+export function cpToWinPercent(cp) {
+  const clamped = Math.max(-10000, Math.min(10000, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * clamped)) - 1);
+}
+
 export function classifyMove({
   loss = 0,
+  winLoss = null,
+  winBefore = null,
   playedBestMove = false,
   forcedMate = false,
   positionFen,
@@ -485,35 +492,44 @@ export function classifyMove({
   if (playedBestMove) {
     return { label: "Best", badgeClass: "best", isMiss: false };
   }
-  if (forcedMate || loss >= 2) {
-    // Check if the player missed a winning tactic rather than blundering into mate/loss
-    if (!forcedMate && positionFen && alternativeUci && alternativeUci !== moveUci) {
-      const before = new Chess(positionFen);
-      const alt = analyzeAlternative(positionFen, alternativeUci, bestPv, before.turn());
-      if (alt?.isMissedTactic && loss >= 1.5) {
-        return { label: "Miss", badgeClass: "miss", isMiss: true };
-      }
-    }
+
+  // Prefer Chess.com/Lichess expected win-probability loss when provided.
+  // Fall back to raw pawn-loss approximation when called without winLoss.
+  const effectiveWinLoss = winLoss !== null && Number.isFinite(winLoss)
+    ? Math.max(0, winLoss)
+    : Math.max(0, loss * 10);
+
+  if (forcedMate) {
     return { label: "Blunder", badgeClass: "blunder", isMiss: false };
   }
-  if (loss < 0.2) {
+
+  if (effectiveWinLoss <= 0.5) {
+    return { label: "Best", badgeClass: "best", isMiss: false };
+  }
+  if (effectiveWinLoss <= 2.5) {
     return { label: "Excellent", badgeClass: "excellent", isMiss: false };
   }
-  if (loss < 0.5) {
+  if (effectiveWinLoss <= 5.5) {
     return { label: "Good", badgeClass: "good", isMiss: false };
   }
-  if (loss < 1) {
+  if (effectiveWinLoss <= 10.5) {
     return { label: "Inaccuracy", badgeClass: "inaccuracy", isMiss: false };
   }
-  // Between 1 and 2 pawns lost: check if it's a Miss vs Mistake
-  if (positionFen && alternativeUci && alternativeUci !== moveUci) {
+
+  // Check if the player missed a winning tactic rather than simply blundering.
+  const isWinningBefore = winBefore === null || winBefore >= 60;
+  if (isWinningBefore && positionFen && alternativeUci && alternativeUci !== moveUci) {
     const before = new Chess(positionFen);
     const alt = analyzeAlternative(positionFen, alternativeUci, bestPv, before.turn());
     if (alt?.isMissedTactic || bestLineMateIn) {
       return { label: "Miss", badgeClass: "miss", isMiss: true };
     }
   }
-  return { label: "Mistake", badgeClass: "mistake", isMiss: false };
+
+  if (effectiveWinLoss <= 20.0) {
+    return { label: "Mistake", badgeClass: "mistake", isMiss: false };
+  }
+  return { label: "Blunder", badgeClass: "blunder", isMiss: false };
 }
 
 export function analyzeMoveTactics({
@@ -524,6 +540,8 @@ export function analyzeMoveTactics({
   replyPv = [],
   bestPv = [],
   loss = 0,
+  winLoss = null,
+  winBefore = null,
   playedBestMove = false,
   forcedMate = false,
   mateIn = null,
@@ -539,6 +557,8 @@ export function analyzeMoveTactics({
 
   const classification = classifyMove({
     loss,
+    winLoss,
+    winBefore,
     playedBestMove,
     forcedMate,
     positionFen,
@@ -583,11 +603,11 @@ export function analyzeMoveTactics({
     insight = `${move.san} delivers checkmate and wins the game on the spot!`;
     emphasis = "delivers checkmate";
     tip = "Great finish — you found the mating move.";
-  } else if (playedBestMove || loss < 0.5) {
+  } else if (["best", "excellent", "good"].includes(classification.badgeClass)) {
     // Best / Excellent / Good
-    const opener = playedBestMove
+    const opener = classification.badgeClass === "best"
       ? `${move.san} is the best move.`
-      : loss < 0.2
+      : classification.badgeClass === "excellent"
         ? `${move.san} is an excellent move.`
         : `${move.san} is a good move.`;
 

@@ -18,11 +18,12 @@
 }
 
 .piece {
-  display: block;
+  display: grid;
+  place-items: center;
+  width: 88%;
+  height: 88%;
   max-width: 100%;
-  font-size: clamp(16px, 9.5cqw, 66px);
-  line-height: 1;
-  white-space: nowrap;
+  max-height: 100%;
 }
 
 @media (max-width: 650px) {

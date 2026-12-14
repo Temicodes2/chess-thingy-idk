@@ -1,6 +1,7 @@
 import { Chess } from "chess.js";
-import { analyzeMoveTactics, compareWithGrandmaster, formatPvLine } from "./move-coach.js";
+import { analyzeMoveTactics, compareWithGrandmaster, cpToWinPercent, formatPvLine } from "./move-coach.js";
 import { initOpeningsTrainer } from "./openings-trainer.js";
+import { createPieceElement } from "./pieces.js";
 
 const PIECES = {
   K: "♔",
@@ -152,6 +153,10 @@ const elements = {
   classificationReviewedCount: document.querySelector("#classification-reviewed-count"),
   summaryWhiteName: document.querySelector("#summary-white-name"),
   summaryBlackName: document.querySelector("#summary-black-name"),
+  summaryWhiteRating: document.querySelector("#summary-white-rating"),
+  summaryBlackRating: document.querySelector("#summary-black-rating"),
+  summaryWhiteAccuracy: document.querySelector("#summary-white-accuracy"),
+  summaryBlackAccuracy: document.querySelector("#summary-black-accuracy"),
   appMessage: document.querySelector("#app-message"),
   fileInput: document.querySelector("#pgn-input"),
   promotionDialog: document.querySelector("#promotion-dialog"),
@@ -593,6 +598,10 @@ function moveQuality(loss) {
   return "Blunder";
 }
 
+function moveAccuracyFromWinLoss(winLoss) {
+  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * Math.max(0, winLoss)) - 3.1669));
+}
+
 function moveExplanation(move, loss, playedBestMove, scoreContext) {
   const moveName = move.san;
   const tactics = analyzeMoveTactics({
@@ -603,6 +612,8 @@ function moveExplanation(move, loss, playedBestMove, scoreContext) {
     replyPv: scoreContext.replyPv,
     bestPv: scoreContext.bestScore?.pv || [],
     loss,
+    winLoss: scoreContext.winLoss ?? null,
+    winBefore: scoreContext.winBefore ?? null,
     playedBestMove,
     forcedMate: scoreContext.forcedMate,
     mateIn: scoreContext.mateIn,
@@ -879,6 +890,12 @@ async function analyzePosition(game, ply) {
       const loss = forcedMate
         ? 2
         : Math.max(0, (bestMoveScore - playedScore) / 100);
+      const winBefore = cpToWinPercent(bestMoveScore);
+      const winAfter = forcedMate ? 0 : cpToWinPercent(playedScore);
+      const winLoss = Math.max(0, winBefore - winAfter);
+      const moveAccuracy = moveLoss.playedMove.uci === moveLoss.bestMoveUci
+        ? 100
+        : moveAccuracyFromWinLoss(winLoss);
       if (state.compareContext) {
         state.compareContext.loss = loss;
         state.compareContext.forcedMate = forcedMate;
@@ -892,6 +909,8 @@ async function analyzePosition(game, ply) {
           bestScore: moveLoss.bestScore,
           playedScore: evaluation,
           forcedMate,
+          winLoss,
+          winBefore,
           positionFen: moveLoss.positionFen,
           bestMoveUci: moveLoss.bestMoveUci,
           replyBestMoveUci: evaluation.bestMove,
@@ -906,6 +925,8 @@ async function analyzePosition(game, ply) {
       showMoveCoach(explanation);
       const review = {
         loss,
+        winLoss,
+        accuracy: moveAccuracy,
         eval: evaluation.cp,
         mate: evaluation.mate,
         quality,
@@ -1032,7 +1053,7 @@ function renderBoard(game, ply) {
   const ranks = placement.split("/");
   elements.board.replaceChildren();
 
-  ranks.forEach((rankText, row) => {
+  const grid = ranks.map((rankText) => {
     const cells = [];
     let file = 0;
     for (const char of rankText) {
@@ -1043,22 +1064,24 @@ function renderBoard(game, ply) {
         }
         continue;
       }
-
       cells[file] = char;
       file += 1;
     }
+    return cells;
+  });
 
+  for (let visualRow = 0; visualRow < 8; visualRow += 1) {
+    const actualRow = state.boardFlipped ? 7 - visualRow : visualRow;
     for (let visualCol = 0; visualCol < 8; visualCol += 1) {
       const actualCol = state.boardFlipped ? 7 - visualCol : visualCol;
-      const visualRow = state.boardFlipped ? 7 - row : row;
-      appendSquare(visualRow, visualCol, cells[actualCol], lastMove);
+      appendSquare(visualRow, visualCol, grid[actualRow][actualCol], lastMove);
     }
-  });
+  }
 
   if (position.isCheck()) {
     const king = turn === "w" ? "K" : "k";
     const kingPiece = [...elements.board.querySelectorAll(".piece")].find(
-      (piece) => piece.textContent === PIECES[king],
+      (piece) => piece.dataset.piece === king,
     );
     const kingSquare = kingPiece?.parentElement;
     kingSquare?.classList.add("in-check");
@@ -1150,6 +1173,8 @@ function parsePgn(pgnText, filename) {
       filename: gameLabel,
       white: headers.White || "White",
       black: headers.Black || "Black",
+      whiteElo: Number(headers.WhiteElo) || null,
+      blackElo: Number(headers.BlackElo) || null,
       result: headers.Result || "*",
       initialFen: positions[0],
       positions,
@@ -1200,9 +1225,7 @@ function appendSquare(visualRow, visualCol, pieceChar, lastMove) {
   }
 
   if (pieceChar) {
-    const piece = document.createElement("span");
-    piece.className = `piece ${pieceChar === pieceChar.toUpperCase() ? "white" : "black"}`;
-    piece.textContent = PIECES[pieceChar];
+    const piece = createPieceElement(pieceChar);
     piece.draggable = false;
     square.append(piece);
   }
@@ -1270,10 +1293,40 @@ const CLASSIFICATION_ROWS = [
   { key: "blunder", label: "Blunder", badge: "✕" },
 ];
 
+function estimatePerformance(totalAccuracy, totalLoss, moveCount, playerElo, opponentElo) {
+  if (!moveCount) return { accuracy: null, rating: null };
+  let accuracy;
+  if (totalAccuracy !== null) {
+    accuracy = Math.max(0, Math.min(100, Math.round((totalAccuracy / moveCount) * 10) / 10));
+  } else {
+    const avgWinLoss = Math.min(40, (totalLoss / moveCount) * 10);
+    accuracy = Math.max(0, Math.min(100, Math.round(moveAccuracyFromWinLoss(avgWinLoss) * 10) / 10));
+  }
+
+  let rating;
+  if (playerElo) {
+    const baseElo = opponentElo ? (playerElo + opponentElo) / 2 : playerElo;
+    const adjusted = baseElo + (accuracy - 75) * 14;
+    rating = Math.round(Math.max(400, Math.min(2900, adjusted)) / 50) * 50;
+  } else {
+    const rawRating = 250 + Math.pow(accuracy / 100, 2.8) * 2350;
+    rating = Math.round(Math.max(400, Math.min(2800, rawRating)) / 50) * 50;
+  }
+  return { accuracy, rating };
+}
+
 function renderClassificationSummary(game) {
   if (!elements.classificationSummary || !game) return;
   const whiteCounts = Object.fromEntries(CLASSIFICATION_ROWS.map((r) => [r.key, 0]));
   const blackCounts = Object.fromEntries(CLASSIFICATION_ROWS.map((r) => [r.key, 0]));
+  let whiteLoss = 0;
+  let whiteAcc = 0;
+  let whiteHasAcc = true;
+  let whiteMoves = 0;
+  let blackLoss = 0;
+  let blackAcc = 0;
+  let blackHasAcc = true;
+  let blackMoves = 0;
   let reviewed = 0;
 
   for (let ply = 1; ply <= game.moves.length; ply += 1) {
@@ -1282,11 +1335,49 @@ function renderClassificationSummary(game) {
     reviewed += 1;
     const rawKey = String(review.qualityClass || "").toLowerCase();
     const key = rawKey in whiteCounts ? rawKey : "good";
+    const cappedLoss = Math.min(Math.max(0, Number(review.loss) || 0), 4);
+    const hasAcc = Number.isFinite(review.accuracy);
     if (ply % 2 === 1) {
       whiteCounts[key] += 1;
+      whiteLoss += cappedLoss;
+      if (hasAcc) whiteAcc += review.accuracy;
+      else whiteHasAcc = false;
+      whiteMoves += 1;
     } else {
       blackCounts[key] += 1;
+      blackLoss += cappedLoss;
+      if (hasAcc) blackAcc += review.accuracy;
+      else blackHasAcc = false;
+      blackMoves += 1;
     }
+  }
+
+  const whitePerf = estimatePerformance(
+    whiteMoves && whiteHasAcc ? whiteAcc : null,
+    whiteLoss,
+    whiteMoves,
+    game.whiteElo || null,
+    game.blackElo || null,
+  );
+  const blackPerf = estimatePerformance(
+    blackMoves && blackHasAcc ? blackAcc : null,
+    blackLoss,
+    blackMoves,
+    game.blackElo || null,
+    game.whiteElo || null,
+  );
+
+  if (elements.summaryWhiteRating) {
+    elements.summaryWhiteRating.textContent = whitePerf.rating !== null ? String(whitePerf.rating) : "—";
+  }
+  if (elements.summaryBlackRating) {
+    elements.summaryBlackRating.textContent = blackPerf.rating !== null ? String(blackPerf.rating) : "—";
+  }
+  if (elements.summaryWhiteAccuracy) {
+    elements.summaryWhiteAccuracy.textContent = whitePerf.accuracy !== null ? `${whitePerf.accuracy.toFixed(1)}%` : "—";
+  }
+  if (elements.summaryBlackAccuracy) {
+    elements.summaryBlackAccuracy.textContent = blackPerf.accuracy !== null ? `${blackPerf.accuracy.toFixed(1)}%` : "—";
   }
 
   if (elements.summaryWhiteName) {
@@ -2112,6 +2203,12 @@ async function reviewEntireGame(game) {
       const loss = forcedMate
         ? 2
         : Math.max(0, (bestMoveScore - playedScore) / 100);
+      const winBefore = cpToWinPercent(bestMoveScore);
+      const winAfter = forcedMate ? 0 : cpToWinPercent(playedScore);
+      const winLoss = Math.max(0, winBefore - winAfter);
+      const moveAccuracy = playedMove.uci === bestScore.bestMove
+        ? 100
+        : moveAccuracyFromWinLoss(winLoss);
 
       const explanation = moveExplanation(
         playedMove,
@@ -2122,6 +2219,8 @@ async function reviewEntireGame(game) {
           bestScore,
           playedScore: evaluation,
           forcedMate,
+          winLoss,
+          winBefore,
           positionFen: previousFen,
           bestMoveUci: bestScore.bestMove,
           replyBestMoveUci: evaluation.bestMove,
@@ -2134,6 +2233,8 @@ async function reviewEntireGame(game) {
       const qualityClass = explanation.classification?.badgeClass || quality.toLowerCase();
       state.moveReviews.set(key, {
         loss,
+        winLoss,
+        accuracy: moveAccuracy,
         eval: evaluation.cp,
         mate: evaluation.mate,
         quality,
@@ -2210,7 +2311,6 @@ elements.bestMoveButton.addEventListener("click", () => {
 elements.compareMoveButton.addEventListener("click", () => {
   if (!state.compareContext) return;
   state.showBestMove = false;
-  state.showCompare = false;
   elements.bestMoveButton.textContent = "Show best move";
   state.showCompare = !state.showCompare;
   if (state.showCompare) {
@@ -2662,3 +2762,34 @@ initialize();
 
 
 initOpeningsTrainer();
+
+function initThemeToggle() {
+  const toggleBtn = document.querySelector("#theme-toggle");
+  const applyTheme = (theme) => {
+    const mode = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = mode;
+    if (toggleBtn) {
+      toggleBtn.textContent = mode === "light" ? "☾ Dark" : "☀ Light";
+    }
+    try {
+      localStorage.setItem("chess-studio-theme", mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  let saved = "dark";
+  try {
+    saved = localStorage.getItem("chess-studio-theme") || "dark";
+  } catch {
+    saved = "dark";
+  }
+  applyTheme(saved);
+
+  toggleBtn?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
+  });
+}
+
+initThemeToggle();

@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { OPENINGS } from "./openings.js";
+import { createPieceElement } from "./pieces.js";
 
 const PIECES = {
   K: "♔",
@@ -241,7 +242,7 @@ export function initOpeningsTrainer() {
     const ranks = placement.split("/");
 
     el.board.replaceChildren();
-    ranks.forEach((rankText, row) => {
+    const grid = ranks.map((rankText) => {
       const cells = [];
       let file = 0;
       for (const ch of rankText) {
@@ -251,18 +252,22 @@ export function initOpeningsTrainer() {
           cells[file++] = ch;
         }
       }
+      return cells;
+    });
+
+    for (let visualRow = 0; visualRow < 8; visualRow += 1) {
+      const row = state.flipped ? 7 - visualRow : visualRow;
       for (let visualCol = 0; visualCol < 8; visualCol += 1) {
         const actualCol = state.flipped ? 7 - visualCol : visualCol;
-        const visualRow = state.flipped ? 7 - row : row;
         const fileChar = "abcdefgh"[actualCol];
         const rankNum = 8 - row;
         const sqName = `${fileChar}${rankNum}`;
-        const pieceChar = cells[actualCol];
+        const pieceChar = grid[row][actualCol];
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.square = sqName;
-        btn.className = `square ${(visualRow + visualCol) % 2 ? "dark" : "light"}`;
+        btn.className = `square ${(row + actualCol) % 2 ? "dark" : "light"}`;
         if (lastMove && (sqName === lastMove.from || sqName === lastMove.to)) {
           btn.classList.add("last-move");
         }
@@ -273,15 +278,13 @@ export function initOpeningsTrainer() {
           btn.append(rankLabel);
         }
         if (pieceChar) {
-          const piece = document.createElement("span");
-          piece.className = `piece ${pieceChar === pieceChar.toUpperCase() ? "white" : "black"}`;
-          piece.textContent = PIECES[pieceChar];
+          const piece = createPieceElement(pieceChar);
           btn.append(piece);
         }
         btn.addEventListener("click", () => handleSquareClick(sqName));
         el.board.append(btn);
       }
-    });
+    }
 
     const fileOrder = state.flipped ? "hgfedcba" : "abcdefgh";
     el.files.replaceChildren(

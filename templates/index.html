@@ -28,6 +28,9 @@
           </button>
         </nav>
         <div class="topbar-meta">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" title="Toggle light/dark mode">
+            ☀ Light
+          </button>
           <span class="engine-indicator"><span class="status-dot"></span>Stockfish ready</span>
           <span class="local-badge">LOCAL ANALYSIS</span>
         </div>
@@ -259,6 +262,18 @@
                 <span id="summary-white-name" class="summary-player white">White</span>
                 <span class="summary-label-col">Type</span>
                 <span id="summary-black-name" class="summary-player black">Black</span>
+              </div>
+              <div class="summary-rating-block" aria-label="Estimated game ratings and accuracy">
+                <div class="summary-rating-row">
+                  <strong id="summary-white-rating" class="summary-rating-value">—</strong>
+                  <span class="summary-rating-label">Game Rating</span>
+                  <strong id="summary-black-rating" class="summary-rating-value">—</strong>
+                </div>
+                <div class="summary-accuracy-row">
+                  <span id="summary-white-accuracy" class="summary-accuracy-value">—</span>
+                  <span class="summary-accuracy-label">Accuracy</span>
+                  <span id="summary-black-accuracy" class="summary-accuracy-value">—</span>
+                </div>
               </div>
               <div id="classification-summary-body" class="classification-summary-body"></div>
             </section>
