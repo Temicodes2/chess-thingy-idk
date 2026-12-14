@@ -19,13 +19,21 @@
           <span class="brand-mark" aria-hidden="true">♞</span>
           <span>chess<span class="brand-accent">studio</span></span>
         </a>
+        <nav class="main-tabs" aria-label="Workspace views">
+          <button id="tab-review" class="main-tab active" type="button" data-tab="review" aria-pressed="true">
+            Game review
+          </button>
+          <button id="tab-openings" class="main-tab" type="button" data-tab="openings" aria-pressed="false">
+            Learn openings
+          </button>
+        </nav>
         <div class="topbar-meta">
           <span class="engine-indicator"><span class="status-dot"></span>Stockfish ready</span>
           <span class="local-badge">LOCAL ANALYSIS</span>
         </div>
       </header>
 
-      <main>
+      <main id="review-view">
         <section class="page-heading">
           <div>
             <p class="eyebrow">YOUR GAME, UNDER THE MICROSCOPE</p>
@@ -157,7 +165,7 @@
               <button id="previous-button" class="icon-button" title="Previous move" aria-label="Previous move">←</button>
               <span id="move-indicator" class="move-indicator">Starting position</span>
               <button id="next-button" class="icon-button primary-control" title="Next move" aria-label="Next move">→</button>
-              <button id="end-button" class="icon-button" title="Go to end" aria-label="Go to end">▶|</button>
+              <button id="end-button" class="icon-button" title="Go to end &amp; review all moves" aria-label="Go to end and review all moves">▶|</button>
               <button id="flip-button" class="icon-button" title="Flip board" aria-label="Flip board" aria-pressed="false">⇄</button>
             </div>
 
@@ -239,9 +247,130 @@
               </p>
             </section>
 
+            <section class="panel classification-summary-panel" aria-label="Move classification summary">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">MATCH SUMMARY</p>
+                  <h2>Classifications</h2>
+                </div>
+                <span id="classification-reviewed-count" class="move-count">0 / 0 reviewed</span>
+              </div>
+              <div class="classification-header">
+                <span id="summary-white-name" class="summary-player white">White</span>
+                <span class="summary-label-col">Type</span>
+                <span id="summary-black-name" class="summary-player black">Black</span>
+              </div>
+              <div id="classification-summary-body" class="classification-summary-body"></div>
+            </section>
+
           </aside>
         </section>
         <p id="app-message" class="app-message" role="status" aria-live="polite"></p>
+      </main>
+
+      <main id="openings-view" class="openings-view" hidden>
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">INTERACTIVE REPERTOIRE TRAINER</p>
+            <h1>Learn openings</h1>
+            <p class="page-subtitle">Pick an opening, play the main line on the board, and learn why every move works.</p>
+          </div>
+          <div class="openings-header-stats">
+            <span id="openings-mastered-badge" class="local-badge">0 / 10 PRACTICED</span>
+          </div>
+        </section>
+
+        <section class="openings-workspace">
+          <aside class="panel openings-sidebar">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LIBRARY</p>
+                <h2>Openings</h2>
+              </div>
+            </div>
+            <div class="openings-filters">
+              <div class="games-filter-chips" id="openings-color-filters">
+                <button type="button" class="filter-chip active" data-color="all">All</button>
+                <button type="button" class="filter-chip" data-color="w">White</button>
+                <button type="button" class="filter-chip" data-color="b">Black</button>
+              </div>
+            </div>
+            <div id="openings-list" class="openings-list" role="list" aria-label="Available openings"></div>
+          </aside>
+
+          <div class="openings-board-column">
+            <div class="game-strip openings-strip">
+              <div class="openings-current-meta">
+                <span id="opening-eco-badge" class="opening-eco">C50</span>
+                <strong id="opening-active-name">Italian Game</strong>
+                <span id="opening-side-badge" class="opening-side-badge">Play as White</span>
+              </div>
+              <span id="opening-progress-text" class="move-count">Step 0 / 9</span>
+            </div>
+
+            <div class="board-wrap">
+              <div class="board-stage">
+                <div id="opening-board" class="board" role="group" aria-label="Opening trainer chess board"></div>
+                <svg id="opening-board-arrows" class="board-arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+              </div>
+              <div id="opening-board-files" class="board-files" aria-hidden="true">
+                <span>a</span><span>b</span><span>c</span><span>d</span>
+                <span>e</span><span>f</span><span>g</span><span>h</span>
+              </div>
+            </div>
+            <p class="board-instructions">Click a piece, then click a highlighted square to play the next move.</p>
+
+            <div class="board-controls" aria-label="Opening trainer controls">
+              <button id="opening-reset-btn" class="icon-button" type="button" title="Restart opening" aria-label="Restart opening">↺</button>
+              <button id="opening-prev-btn" class="icon-button" type="button" title="Previous step" aria-label="Previous step">←</button>
+              <button id="opening-hint-btn" class="best-move-button accent-cyan" type="button">Hint</button>
+              <button id="opening-reveal-btn" class="best-move-button accent-emerald" type="button">Show move</button>
+              <button id="opening-flip-btn" class="icon-button" type="button" title="Flip board" aria-label="Flip board">⇄</button>
+            </div>
+          </div>
+
+          <aside class="analysis-column">
+            <section class="panel opening-progress-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">PROGRESS</p>
+                  <h2 id="opening-status-heading">Your turn</h2>
+                </div>
+                <span id="opening-accuracy-badge" class="quality-badge good">Ready</span>
+              </div>
+              <div class="opening-progress-track">
+                <div id="opening-progress-fill" class="opening-progress-fill"></div>
+              </div>
+              <p id="opening-description" class="opening-description"></p>
+            </section>
+
+            <section class="panel explanation-panel opening-coach-panel" aria-live="polite">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">OPENING COACH</p>
+                  <h2 id="opening-coach-title">Play the first move</h2>
+                </div>
+                <span class="engine-badge"><span class="status-dot"></span>Interactive</span>
+              </div>
+              <p id="opening-coach-text" class="explanation-text"></p>
+              <p id="opening-coach-tip" class="explanation-detail"></p>
+              <div id="opening-complete-actions" class="opening-complete-actions" hidden>
+                <button id="opening-retry-btn" class="best-move-button accent-emerald" type="button">Practice again</button>
+                <button id="opening-next-btn" class="best-move-button accent-violet" type="button">Next opening →</button>
+              </div>
+            </section>
+
+            <section class="panel opening-line-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">MAIN LINE</p>
+                  <h2>Move sequence</h2>
+                </div>
+              </div>
+              <div id="opening-moves-strip" class="opening-moves-strip" aria-label="Opening move sequence"></div>
+            </section>
+          </aside>
+        </section>
       </main>
       <dialog id="promotion-dialog" class="promotion-dialog" aria-labelledby="promotion-title">
         <h2 id="promotion-title">Choose a promotion</h2>

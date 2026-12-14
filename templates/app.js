@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
 import { analyzeMoveTactics, compareWithGrandmaster, formatPvLine } from "./move-coach.js";
+import { initOpeningsTrainer } from "./openings-trainer.js";
 
 const PIECES = {
   K: "♔",
@@ -147,6 +148,10 @@ const elements = {
   explanationTitle: document.querySelector("#explanation-title"),
   explanationText: document.querySelector("#explanation-text"),
   explanationDetail: document.querySelector("#explanation-detail"),
+  classificationSummary: document.querySelector("#classification-summary-body"),
+  classificationReviewedCount: document.querySelector("#classification-reviewed-count"),
+  summaryWhiteName: document.querySelector("#summary-white-name"),
+  summaryBlackName: document.querySelector("#summary-black-name"),
   appMessage: document.querySelector("#app-message"),
   fileInput: document.querySelector("#pgn-input"),
   promotionDialog: document.querySelector("#promotion-dialog"),
@@ -909,6 +914,7 @@ async function analyzePosition(game, ply) {
       };
       state.moveReviews.set(moveReviewKey(game, ply), review);
       renderMoveReview(game, ply);
+      renderClassificationSummary(game);
     }
   } catch (error) {
     if (error.name === "AbortError" || requestId !== state.analysisRequest) return;
@@ -1254,7 +1260,73 @@ function commitMove(from, to, promotion) {
   renderPosition();
 }
 
+const CLASSIFICATION_ROWS = [
+  { key: "best", label: "Best", badge: "B" },
+  { key: "excellent", label: "Excellent", badge: "E" },
+  { key: "good", label: "Good", badge: "G" },
+  { key: "inaccuracy", label: "Inaccuracy", badge: "I" },
+  { key: "mistake", label: "Mistake", badge: "M" },
+  { key: "miss", label: "Miss", badge: "?" },
+  { key: "blunder", label: "Blunder", badge: "✕" },
+];
+
+function renderClassificationSummary(game) {
+  if (!elements.classificationSummary || !game) return;
+  const whiteCounts = Object.fromEntries(CLASSIFICATION_ROWS.map((r) => [r.key, 0]));
+  const blackCounts = Object.fromEntries(CLASSIFICATION_ROWS.map((r) => [r.key, 0]));
+  let reviewed = 0;
+
+  for (let ply = 1; ply <= game.moves.length; ply += 1) {
+    const review = state.moveReviews.get(moveReviewKey(game, ply));
+    if (!review) continue;
+    reviewed += 1;
+    const rawKey = String(review.qualityClass || "").toLowerCase();
+    const key = rawKey in whiteCounts ? rawKey : "good";
+    if (ply % 2 === 1) {
+      whiteCounts[key] += 1;
+    } else {
+      blackCounts[key] += 1;
+    }
+  }
+
+  if (elements.summaryWhiteName) {
+    elements.summaryWhiteName.textContent = game.white || "White";
+  }
+  if (elements.summaryBlackName) {
+    elements.summaryBlackName.textContent = game.black || "Black";
+  }
+  if (elements.classificationReviewedCount) {
+    elements.classificationReviewedCount.textContent = `${reviewed} / ${game.moves.length} reviewed`;
+  }
+
+  elements.classificationSummary.replaceChildren();
+  for (const row of CLASSIFICATION_ROWS) {
+    const rowEl = document.createElement("div");
+    rowEl.className = "classification-row";
+
+    const whiteEl = document.createElement("span");
+    whiteEl.className = `classification-count ${whiteCounts[row.key] ? row.key : "zero"}`;
+    whiteEl.textContent = String(whiteCounts[row.key]);
+
+    const labelEl = document.createElement("span");
+    labelEl.className = "classification-label";
+    const icon = document.createElement("span");
+    icon.className = `classification-icon ${row.key}`;
+    icon.textContent = row.badge;
+    const text = document.createTextNode(row.label);
+    labelEl.append(icon, text);
+
+    const blackEl = document.createElement("span");
+    blackEl.className = `classification-count ${blackCounts[row.key] ? row.key : "zero"}`;
+    blackEl.textContent = String(blackCounts[row.key]);
+
+    rowEl.append(whiteEl, labelEl, blackEl);
+    elements.classificationSummary.append(rowEl);
+  }
+}
+
 function renderMoveList(game) {
+  renderClassificationSummary(game);
   elements.moveList.replaceChildren();
   elements.moveCount.textContent = `${game.moves.length} ${game.moves.length === 1 ? "ply" : "plies"}`;
 
@@ -1973,7 +2045,129 @@ async function loadChessComGames(username) {
 document.querySelector("#start-button").addEventListener("click", () => showPosition(0));
 document.querySelector("#previous-button").addEventListener("click", () => showPosition(state.ply - 1));
 document.querySelector("#next-button").addEventListener("click", () => showPosition(state.ply + 1));
-document.querySelector("#end-button").addEventListener("click", () => showPosition(currentGame().moves.length));
+async function evaluateFenForReview(fen) {
+  const position = new Chess(fen);
+  if (position.isCheckmate()) {
+    return {
+      cp: position.turn() === "w" ? -100000 : 100000,
+      mate: 0,
+      bestMove: null,
+      pv: [],
+    };
+  }
+  if (position.isDraw()) {
+    return { cp: 0, mate: null, bestMove: null, pv: [] };
+  }
+  return state.engine.analyze(fen);
+}
+
+async function reviewEntireGame(game) {
+  if (!game?.moves?.length) return;
+  const finalPly = game.moves.length;
+  state.exploration = null;
+  state.selectedSquare = null;
+  state.showBestMove = false;
+  state.showCompare = false;
+  state.ply = finalPly;
+  elements.moveIndicator.textContent =
+    `After ${Math.ceil(finalPly / 2)}${finalPly % 2 ? "." : "..."} ${game.moves[finalPly - 1].san}`;
+  renderBoard(game, finalPly);
+  renderMoveList(game);
+  document.querySelector("#start-button").disabled = false;
+  document.querySelector("#previous-button").disabled = false;
+  document.querySelector("#next-button").disabled = true;
+  document.querySelector("#end-button").disabled = true;
+  resetAnalysis(`Reviewing game… (0 / ${finalPly})`);
+
+  const requestId = ++state.analysisRequest;
+  elements.analysisStatus.textContent = `Reviewing game… (0 / ${finalPly})`;
+
+  try {
+    let previousScore = null;
+    for (let ply = 1; ply <= finalPly; ply += 1) {
+      if (requestId !== state.analysisRequest) return;
+      const key = moveReviewKey(game, ply);
+      if (state.moveReviews.has(key)) {
+        previousScore = null;
+        continue;
+      }
+
+      const previousFen = currentFen(game, ply - 1);
+      const currentPosFen = currentFen(game, ply);
+      const playedMove = game.moves[ply - 1];
+
+      const bestScore = previousScore || await evaluateFenForReview(previousFen);
+      if (requestId !== state.analysisRequest) return;
+      const evaluation = await evaluateFenForReview(currentPosFen);
+      if (requestId !== state.analysisRequest) return;
+      previousScore = evaluation;
+
+      const moverSign = new Chess(previousFen).turn() === "w" ? 1 : -1;
+      const playedScore = evaluation.cp * moverSign;
+      const bestMoveScore = bestScore.cp * moverSign;
+      const forcedMate = evaluation.mate !== null &&
+        (evaluation.mate === 0
+          ? playedScore < 0
+          : evaluation.mate * moverSign < 0);
+      const loss = forcedMate
+        ? 2
+        : Math.max(0, (bestMoveScore - playedScore) / 100);
+
+      const explanation = moveExplanation(
+        playedMove,
+        loss,
+        playedMove.uci === bestScore.bestMove,
+        {
+          moverSign,
+          bestScore,
+          playedScore: evaluation,
+          forcedMate,
+          positionFen: previousFen,
+          bestMoveUci: bestScore.bestMove,
+          replyBestMoveUci: evaluation.bestMove,
+          replyPv: evaluation.pv,
+          mateIn: forcedMate ? Math.abs(evaluation.mate) : null,
+        },
+      );
+
+      const quality = explanation.classification?.label || moveQuality(loss);
+      const qualityClass = explanation.classification?.badgeClass || quality.toLowerCase();
+      state.moveReviews.set(key, {
+        loss,
+        eval: evaluation.cp,
+        mate: evaluation.mate,
+        quality,
+        qualityClass,
+        explanation,
+      });
+
+      renderMoveReview(game, ply);
+      renderClassificationSummary(game);
+      elements.analysisStatus.textContent = `Reviewing game… (${ply} / ${finalPly})`;
+
+      if (ply === finalPly) {
+        const finalPos = new Chess(currentPosFen);
+        elements.whiteScore.textContent = formatScore(evaluation, true, finalPos.isGameOver());
+        elements.blackScore.textContent = formatScore(evaluation, false, finalPos.isGameOver());
+        paintEvaluation(evaluation);
+        state.positionExplanation = explanation;
+        setQuality(quality, loss, forcedMate ? "Allows a forced mate" : undefined);
+        showMoveCoach(explanation);
+      }
+    }
+
+    if (requestId === state.analysisRequest) {
+      elements.analysisStatus.textContent = `Full game reviewed (${finalPly} moves)`;
+    }
+  } catch (error) {
+    if (error.name === "AbortError" || requestId !== state.analysisRequest) return;
+    elements.analysisStatus.textContent = error.message;
+  }
+}
+
+document.querySelector("#end-button").addEventListener("click", () => {
+  reviewEntireGame(currentGame());
+});
 document.querySelector("#flip-button").addEventListener("click", flipBoard);
 function applyCompareView() {
   if (!state.compareContext) return;
@@ -2467,3 +2661,4 @@ initialize();
 
 
 
+initOpeningsTrainer();
